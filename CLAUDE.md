@@ -24,6 +24,7 @@ Akış: özellikler → tasarım seçimi → sesleri dinletme → oynanabilir s�
 - Puanın adı RensPoint (R yazan para, `Ui.coin`). Yalnızca oynayarak kazanılır, gerçek parayla satılmaz. Mağazada sadece görünüm: 12 vurgu rengi, 6 tahta biçimi, 12 rakam stili; ucuz olmasın (300-1500).
 - Tema: Otomatik, Açık, Koyu; koyu modun türü ayrıca Normal ya da AMOLED. Renk körü modunun türleri vardır. Gereksiz ayar eklenmez (notları silme ve aralık ayarı kaldırıldı).
 - Fontlar `fontlar.js` ile Google Fonts'tan iner: yazılar Manrope, oyun adı Space Grotesk, rakam stilleri `r1`-`r11`.
+- Android teması `isLightTheme=false` olan Material'dir ve `forceDarkAllowed` kapalıdır; yoksa sistemin "bütün uygulamaları karart" ayarı Açık temayı siyaha çevirir. Yayından önce bu ayar açıkken denenir.
 - Titreşim: Android 8 öncesinde süreler ayrıdır (`Feel.OLD_MS`, en kısası 20 ms); eski motorlar kısa titreşimi hissettirmez.
 - Renk körü modu (yüksek karşıtlık, desen/sembol), klavye ve trackball desteği.
 - Başarımlar/rozetler, ayrıntılı istatistik, nasıl oynanır.

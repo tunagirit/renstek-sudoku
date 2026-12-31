@@ -1,5 +1,12 @@
 # Değişiklik Günlüğü
 
+## [0.2.2] – 2027-01-01
+
+- Telefon bütün uygulamaları zorla karartırken "Açık" tema artık siyah açılmaz
+- Koyu modda açılış ekranı beyaz parlamaz
+- Listelerde kaydırma daha akıcı
+- İpucu açıkken yeniden başlatınca eski ipucu kapanır
+
 ## [0.2.1] – 2027-01-01
 
 - Kare seçili değilken bir rakama basınca tahtadaki bütün o rakamlar vurgulanır; yeniden basınca kalkar

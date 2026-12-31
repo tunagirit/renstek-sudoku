@@ -53,7 +53,11 @@ final class Modern {
         Window w = a.getWindow();
         w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
         if (SDK >= 28) cutout(w);
-        if (SDK >= 29) w.setNavigationBarContrastEnforced(false);
+        if (SDK >= 29) {
+            w.setNavigationBarContrastEnforced(false);
+            // Tema uygulamanın kendi ayarıdır; sistem açık ekranı zorla karartmasın
+            ui.setForceDarkAllowed(false);
+        }
         ui.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             public WindowInsets onApplyWindowInsets(View v, WindowInsets i) {
                 if (SDK >= 30) {

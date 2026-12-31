@@ -12,7 +12,9 @@ import android.graphics.Typeface;
 import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
+import android.view.VelocityTracker;
 import android.view.View;
+import android.widget.Scroller;
 import java.text.BreakIterator;
 import java.util.HashMap;
 
@@ -56,13 +58,16 @@ public abstract class Ui extends View {
     protected boolean keys;
 
     protected float scroll, scrollMax;
-    private float downY, lastY, speed;
-    private long lastMove;
-    private boolean dragging;
+    private float downY, lastY;
+    private boolean dragging, jumped;
+    /** Bırakınca kayma: sistemin kendi eğrisi ve hız ölçümü. */
+    private final Scroller fling;
+    private VelocityTracker track;
 
     protected Ui(Activity a) {
         super(a);
         activity = a;
+        fling = new Scroller(a);
         dp = getResources().getDisplayMetrics().density;
         normal = plain = Typeface.createFromAsset(a.getAssets(), "yazi.ttf");
         bold = plainBold = Typeface.createFromAsset(a.getAssets(), "yazi-kalin.ttf");
@@ -209,11 +214,9 @@ public abstract class Ui extends View {
         x1 = getWidth() - inR;
         y1 = getHeight() - inB;
         c.drawColor(bg);
-        if (!dragging && speed != 0) {
-            scroll += speed * dt;
-            speed *= (float) Math.exp(-4 * dt);
-            if (Math.abs(speed) < 20 * dp || scroll < 0 || scroll > scrollMax) speed = 0;
-            else moving = true;
+        if (!dragging && !fling.isFinished()) {
+            if (fling.computeScrollOffset()) scroll = fling.getCurrY();
+            if (!fling.isFinished()) moving = true;
         }
         scroll = Math.max(0, Math.min(scrollMax, scroll));
         draw();
@@ -232,7 +235,8 @@ public abstract class Ui extends View {
     }
 
     protected void resetScroll() {
-        scroll = scrollMax = speed = 0;
+        fling.abortAnimation();
+        scroll = scrollMax = 0;
     }
 
     // --- çizim ---
@@ -476,17 +480,33 @@ public abstract class Ui extends View {
         return -1;
     }
 
+    /** Parmağı izler. Telefon takılınca ara hareket gelmeyebilir; bu yüzden parmak kalkarken de çağrılır. */
+    private void drag(float y) {
+        if (jumped) lastY = y;
+        jumped = false;
+        if (!dragging && scrollMax > 0 && Math.abs(y - downY) > 8 * dp) {
+            // Yalnızca eşik düşülür: hızlı kaydırmanın başı kaybolmaz, yavaşta sıçramaz
+            dragging = true;
+            lastY = downY + (y > downY ? 8 : -8) * dp;
+        }
+        if (!dragging) return;
+        scroll = Math.max(0, Math.min(scrollMax, scroll + lastY - y));
+        lastY = y;
+    }
+
     public boolean onTouchEvent(MotionEvent e) {
         float x = e.getX(), y = e.getY();
-        long now = SystemClock.uptimeMillis();
+        if (track == null) track = VelocityTracker.obtain();
+        track.addMovement(e);
         switch (e.getAction()) {
             case MotionEvent.ACTION_DOWN: {
                 keys = false;
-                boolean flying = speed != 0;
-                speed = 0;
-                dragging = false;
+                track.clear();
+                track.addMovement(e);
+                boolean flying = !fling.isFinished();
+                fling.abortAnimation();
+                dragging = jumped = false;
                 downY = lastY = y;
-                lastMove = now;
                 int i = flying ? -1 : find(x, y);
                 downId = i < 0 ? -1 : ids[i];
                 downArg = i < 0 ? 0 : args[i];
@@ -495,22 +515,17 @@ public abstract class Ui extends View {
                 break;
             }
             case MotionEvent.ACTION_MOVE:
-                if (!dragging && scrollMax > 0 && Math.abs(y - downY) > 8 * dp) {
-                    dragging = true;
-                    lastY = y;
-                }
-                if (dragging) {
-                    scroll += lastY - y;
-                    float d = Math.max(1, now - lastMove) / 1000f;
-                    speed = speed * .4f + (lastY - y) / d * .6f;
-                    lastY = y;
-                    lastMove = now;
-                }
+                drag(y);
                 break;
             case MotionEvent.ACTION_UP: {
+                drag(y);
                 int i = find(x, y);
                 boolean same = !dragging && i >= 0 && !quick[i] && ids[i] == downId && args[i] == downArg;
-                if (dragging && now - lastMove > 80) speed = 0;
+                if (dragging) {
+                    track.computeCurrentVelocity(1000);
+                    float v = Math.max(-8000 * dp, Math.min(8000 * dp, -track.getYVelocity()));
+                    if (Math.abs(v) > 50 * dp) fling.fling(0, (int) scroll, 0, (int) v, 0, 0, 0, (int) scrollMax);
+                }
                 dragging = false;
                 downId = -1;
                 if (same) click(ids[i], args[i]);
@@ -519,7 +534,10 @@ public abstract class Ui extends View {
             case MotionEvent.ACTION_CANCEL:
                 dragging = false;
                 downId = -1;
-                speed = 0;
+                break;
+            default:
+                // İkinci parmak: hangi parmağın izlendiği değişebilir, sayfa sıçramasın
+                jumped = true;
         }
         invalidate();
         return true;
@@ -567,6 +585,7 @@ public abstract class Ui extends View {
                 best = i;
             }
         }
+        fling.abortAnimation();
         if (best < 0) {
             scroll += dy * 60 * dp;
             return;
