@@ -39,13 +39,13 @@ Akış: özellikler → tasarım seçimi → sesleri dinletme → oynanabilir s�
 - Türler: Klasik 9x9, Killer (kafes toplamlı), Diagonal/X, Mini (4x4, 6x6), Büyük (12x12 veya 16x16), Düzensiz/Jigsaw, Hyper (Windoku).
 - Kolay, Orta, Zor, Uzman, Usta; her türde serbest oyun, kilitli bölüm yok.
 - Not (kalem) modu, otomatik not doldurma, otomatik not silme.
-- Hatalı girişleri, çakışan satır/sütun/kutuyu ve aynı sayıları vurgulama.
+- Hatalar ve çakışan sayılar gösterilmez, ayarı da yoktur (hile sayılır): renk, ses ya da silinen notlar da belli etmez. Tahta yanlışla dolarsa yalnızca hata sayısı yazılır. Aynı sayılar vurgulanır.
 - Killer: kafes toplamı ve kalan toplam küçük yazıyla görünür.
 - Seçili hücreye yeniden dokununca seçim kalkar.
 - Oyun menüsünün son düğmesi "Oyunu sil" (kırmızı): "Emin misin?" diye sorar, onaylanınca kaydı siler, ana ekrana döner. Kaydederek çıkmak için geri tuşu ya da sol üstteki ok.
 - Geri al, ileri al, yeniden başlat.
 - İpucu sayıyı vermekle kalmaz, sonraki mantıksal adımı açıklar.
-- Süre; isteğe bağlı hata sınırı.
+- Süre. Uzman ve Usta üç hatada biter (`Game.limited`), diğerlerinde sınır yok; ayarı yoktur.
 - Tahta biçimi, rakam stili ve renk seçimi (mağazadan).
 - Günlük bulmaca: Klasik ve Killer ayrı.
 

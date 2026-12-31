@@ -1,5 +1,11 @@
 # Değişiklik Günlüğü
 
+## [0.2.0] – 2027-01-01
+
+- Hatalar ve çakışan sayılar artık tahtada gösterilmez; ayarı kaldırıldı
+- Uzman ve Usta üç hatada biter; Kolay, Orta ve Zor'da sınır yok. Ayarı kaldırıldı
+- Tahta yanlışla dolarsa kaç hata olduğu yazılır, yerleri gösterilmez
+
 ## [0.1.2] – 2027-01-01
 
 - Android 11'de açılışta çökmeye yol açabilecek hata giderildi

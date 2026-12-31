@@ -16,21 +16,21 @@ import renstek.core.Ui;
 
 /** Sudoku'nun bütün ekranları (B Karo tasarımı). */
 final class App extends Ui {
-    static final String VERSION = "0.1.2";
+    static final String VERSION = "0.2.0";
     // Ekranlar
     private static final int HOME = 0, TYPES = 1, GAME = 2, SETTINGS = 3, STATS = 4, SHOP = 5, HOW = 6, LANGUAGES = 7;
     // Alttan açılan paneller
     private static final int NONE = 0, LEVELS = 1, DAILY = 2, MENU = 3, WON = 4, LOST = 5, PICK = 6, MAKING = 7, SURE = 8;
     // Dokunma kimlikleri
     private static final int GO = 1, SHEET = 2, CLOSE = 3, BACK = 4, KIND = 5, LEVEL = 6, DAY = 7, RESUME = 8, CELL = 9, DIGIT = 10,
-            TOOL = 11, RESTART = 12, FILL = 13, ROW = 14, CHOOSE = 15, ITEM = 16, HINT_NEXT = 17, AGAIN = 18, UNLIMIT = 19, STAT = 20, SWALLOW = 21, TONGUE = 22, DISCARD = 23;
+            TOOL = 11, RESTART = 12, FILL = 13, ROW = 14, CHOOSE = 15, ITEM = 16, HINT_NEXT = 17, AGAIN = 18, STAT = 20, SWALLOW = 21, TONGUE = 22, DISCARD = 23;
     private static final int UNDO = 0, REDO = 1, NOTE = 2, HINT = 3, ERASE = 4;
     private static final String[] SLOT = {"oyun.txt", "gunluk0.txt", "gunluk1.txt"};
-    private static final int MODE = 0, DARK = 1, LANG = 2, SOUND = 3, HAPTIC = 4, ERRORS = 5, LIMIT = 6, TIMER = 7, BLIND = 8;
-    private static final String[] SETTING = {"mode", "dark", "language", "sound", "haptic", "showErrors", "limit", "timer", "blind"};
-    private static final int[] SETTING_DEFAULT = {0, 0, 0, 1, 1, 1, 0, 1, 0}, GROUP = {3, 2, 4};
+    private static final int MODE = 0, DARK = 1, LANG = 2, SOUND = 3, HAPTIC = 4, TIMER = 5, BLIND = 6;
+    private static final String[] SETTING = {"mode", "dark", "language", "sound", "haptic", "timer", "blind"};
+    private static final int[] SETTING_DEFAULT = {0, 0, 0, 1, 1, 1, 0}, GROUP = {3, 2, 2};
     /** Listeden seçilen ayarların seçenek sayısı; 0 açma/kapama. */
-    private static final int[] OPTIONS = {3, 2, -1, 0, 0, 0, 0, 0, 5};
+    private static final int[] OPTIONS = {3, 2, -1, 0, 0, 0, 5};
     private static final int[] REWARD = {10, 20, 35, 50, 80};
     // Mağaza: vurgu rengi, tahta biçimi, rakam stili
     private static final String[] GOODS = {"accent", "shape", "digits"};
@@ -373,11 +373,10 @@ final class App extends Ui {
             return;
         }
         pop[sel] = 1;
-        if (r == Game.WRONG) {
-            boolean over = set[LIMIT] == 1 && game.mistakes >= 3;
-            // Hatalar kapalıysa yanlışı sesle de belli etme
-            feel.play(set[ERRORS] == 1 || over ? Feel.ERROR : Feel.PLACE);
-            if (over) {
+        // Sınırsız seviyede yanlış, sesle de belli edilmez
+        if (r == Game.WRONG && game.limited()) {
+            feel.play(Feel.ERROR);
+            if (game.mistakes >= 3) {
                 game.lost = true;
                 open(LOST);
             }
@@ -390,7 +389,7 @@ final class App extends Ui {
             for (int j = 0; j < game.grid.n; j++) glow[game.grid.units[u][j]] = 1;
         }
         if (r == Game.SOLVED) win();
-        else feel.play(unit ? Feel.DONE : Feel.PLACE);
+        else feel.play(game.wrongWhenFull() > 0 ? Feel.ERROR : unit ? Feel.DONE : Feel.PLACE);
     }
 
     private void win() {
@@ -593,13 +592,6 @@ final class App extends Ui {
             case FILL:
                 closeSheet();
                 if (game.fillNotes()) changed();
-                break;
-            case UNLIMIT:
-                set[LIMIT] = 0;
-                store.put(SETTING[LIMIT], 0);
-                game.lost = false;
-                changed();
-                closeAfterRestart();
                 break;
             case AGAIN:
                 show(HOME);
@@ -877,8 +869,11 @@ final class App extends Ui {
         if (g.cageOf != null && sel >= 0) {
             int c = g.cageOf[sel];
             s = text.get("cage", "" + g.sums[c], "" + game.cageLeft(c));
-        } else if (set[LIMIT] == 1) s = text.get("mistakes", game.mistakes + "/3", "");
-        else if (set[ERRORS] == 1) s = text.get("mistakes", "" + game.mistakes, "");
+        }
+        // Tahta dolup çözülmediyse kaç yanlış olduğu yazılır, yerleri gösterilmez
+        int bad = game.limited() ? 0 : game.wrongWhenFull();
+        String miss = game.limited() ? text.get("mistakes", game.mistakes + "/3", "") : bad > 0 ? text.get("mistakes", "" + bad, "") : "";
+        if (miss.length() > 0) s = s.length() > 0 ? s + " · " + miss : miss;
         text(s, il + 2 * dp, iy, 15 * dp, muted, LEFT, normal, (ir - il) - 64 * dp);
         if (set[TIMER] == 1) {
             sync();
@@ -1040,7 +1035,6 @@ final class App extends Ui {
         for (int i = 0; i < g.cells; i++) {
             int x = i % n, y = i / n, v = game.val[i];
             float l = left(x) + half, t = top(y) + half, rr = l + cs - 2 * half, b = t + cs - 2 * half;
-            boolean bad = set[ERRORS] == 1 && game.wrong(i), clash = v != 0 && !game.fixed(i) && game.clash(i) || v != 0 && game.fixed(i) && clashWithUser(i);
             int c = g.shaded[i] ? mix(tile, ink, light ? .13f : .17f) : tile;
             if (jig && g.region[i] % 2 == 1) c = mix(tile, ink, .035f);
             boolean lit = false;
@@ -1050,8 +1044,7 @@ final class App extends Ui {
                 else if (Grid.has(step.unit, i)) c = mix(c, hi, .85f);
             } else if (hintCell >= 0) {
                 if (i == hintCell) c = same;
-            } else if (bad || clash) c = errBack;
-            else if (look != 0 && v == look) {
+            } else if (look != 0 && v == look) {
                 c = same;
                 lit = true;
             } else if (sel >= 0 && near(g, i)) c = g.shaded[i] ? mix(c, accent, .15f) : hi;
@@ -1075,10 +1068,8 @@ final class App extends Ui {
                     z *= 1 + .35f * (float) Math.sin(Math.PI * pop[i]);
                     more();
                 }
-                boolean red = bad || clash && !game.fixed(i);
-                number("" + v, mx, my + (g.cageOf != null ? cs * .05f : 0), z, red ? err : game.fixed(i) ? ink : mine, digitFace, cs * (v > 9 ? .72f : .62f));
-                if (blind && red) slash(l, t, rr, b);
-                else if (blind && !game.fixed(i)) box(mx - cs * .16f, b - cs * .13f, mx + cs * .16f, b - cs * .08f, 0, mine);
+                number("" + v, mx, my + (g.cageOf != null ? cs * .05f : 0), z, game.fixed(i) ? ink : mine, digitFace, cs * (v > 9 ? .72f : .62f));
+                if (blind && !game.fixed(i)) box(mx - cs * .16f, b - cs * .13f, mx + cs * .16f, b - cs * .08f, 0, mine);
             } else notes(i, l, t, rr, b, step);
             hit(left(x), top(y), left(x) + cs, top(y) + cs, CELL, i, true);
         }
@@ -1089,20 +1080,8 @@ final class App extends Ui {
         if (g.cageOf != null) cageLines(g);
     }
 
-    private boolean clashWithUser(int i) {
-        int[] p = game.grid.peers[i];
-        for (int j = 0; j < p.length; j++) if (game.val[p[j]] == game.val[i]) return true;
-        return false;
-    }
-
     private boolean near(Grid g, int i) {
         return i == sel || Grid.has(g.peers[sel], i);
-    }
-
-    private void slash(float l, float t, float r, float b) {
-        paint.setColor(err);
-        paint.setStrokeWidth(2 * dp);
-        canvas.drawLine(l + cs * .12f, b - cs * .12f, r - cs * .12f, t + cs * .12f, paint);
     }
 
     private void notes(int i, float l, float t, float r, float b, Logic.Step step) {
@@ -1194,8 +1173,8 @@ final class App extends Ui {
         boolean modal = sheet == MAKING;
         hit(-getWidth(), 0, 2 * getWidth(), getHeight(), modal ? SWALLOW : CLOSE, 0, modal);
         float w = Math.min(x1 - x0, 480 * dp), l = x0 + (x1 - x0 - w) / 2, r = l + w, pad = 20 * dp;
-        int rows = sheet == LEVELS ? Grid.levels(kind) + 1 : sheet == DAILY ? 2 : sheet == MENU ? 4 : sheet == WON || sheet == SURE ? 2 : sheet == LOST ? 3 : sheet == PICK ? OPTIONS[pick] : 0;
-        float extra = sheet == WON ? (150 + 26 * Grid.bits(wonBadges)) * dp : sheet == LOST ? paragraph(t("lostText"), 0, 0, w - pad * 2, 16 * dp, 0, false) + 58 * dp : sheet == MAKING ? 150 * dp : sheet == LEVELS ? 0 : 44 * dp;
+        int rows = sheet == LEVELS ? Grid.levels(kind) + 1 : sheet == DAILY ? 2 : sheet == MENU ? 4 : sheet == WON || sheet == SURE ? 2 : sheet == LOST ? 2 : sheet == PICK ? OPTIONS[pick] : 0;
+        float extra = sheet == WON ? (150 + 26 * Grid.bits(wonBadges)) * dp : sheet == LOST ? 52 * dp : sheet == MAKING ? 150 * dp : sheet == LEVELS ? 0 : 44 * dp;
         float full = y1 - y0 - 20 * dp, bh = Math.min(58 * dp, (full - extra - pad * 2) / Math.max(1, rows) - 10 * dp), step = bh + 10 * dp;
         float h = pad * 2 + extra + rows * step - (rows > 0 ? 10 * dp : 0), y = y1 - h + (1 - ease(slide)) * h * .6f;
         box(l, y, r, getHeight() + 40 * dp, 24 * dp, bg);
@@ -1243,11 +1222,9 @@ final class App extends Ui {
         }
         if (sheet == LOST) {
             text(t("lost"), c, y + 18 * dp, 26 * dp, ink, CENTER, bold, r - l);
-            paragraph(t("lostText"), l, y + 42 * dp, r - l, 16 * dp, muted, true);
             y += extra;
             button(l, y, r, y + bh, t("restart"), null, RESTART, 0, true);
-            button(l, y + step, r, y + step + bh, t("noLimit"), null, UNLIMIT, 0, false);
-            button(l, y + step * 2, r, y + step * 2 + bh, t("home"), null, GO, HOME, false);
+            button(l, y + step, r, y + step + bh, t("home"), null, GO, HOME, false);
             return;
         }
         text(t(sheet == DAILY ? "daily" : sheet == MENU ? "menu" : sheet == SURE ? "sure" : SETTING[pick]), l + 4 * dp, y + 14 * dp, 20 * dp, ink, LEFT, bold, r - l);

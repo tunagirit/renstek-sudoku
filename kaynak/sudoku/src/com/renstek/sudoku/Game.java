@@ -34,12 +34,19 @@ final class Game {
         return val[c] != 0 && val[c] != solution[c];
     }
 
-    /** Aynı satır, sütun, bölge ya da kafeste aynı sayı var mı? */
-    boolean clash(int c) {
-        if (val[c] == 0) return false;
-        int[] p = grid.peers[c];
-        for (int i = 0; i < p.length; i++) if (val[p[i]] == val[c]) return true;
-        return false;
+    /** Uzman ve Usta üç hatada biter. */
+    boolean limited() {
+        return level >= 3;
+    }
+
+    /** Tahta doluysa yanlış hücre sayısı, değilse 0. */
+    int wrongWhenFull() {
+        int n = 0;
+        for (int i = 0; i < val.length; i++) {
+            if (val[i] == 0) return 0;
+            if (wrong(i)) n++;
+        }
+        return n;
     }
 
     int left(int digit) {
@@ -95,7 +102,8 @@ final class Game {
         val[c] = digit;
         notes[c] = 0;
         boolean ok = digit == solution[c];
-        if (cleanNotes && ok) for (int i = 0; i < grid.peers[c].length; i++) notes[grid.peers[c][i]] &= ~bit;
+        // Yanlış sayıda da silinir; yoksa duran notlar hatayı belli eder
+        if (cleanNotes) for (int i = 0; i < grid.peers[c].length; i++) notes[grid.peers[c][i]] &= ~bit;
         close();
         if (!ok) {
             mistakes++;
@@ -159,8 +167,10 @@ final class Game {
     /** Hücrenin tamamladığı birimler; bitiş parlaması için. */
     boolean unitDone(int u) {
         int[] c = grid.units[u];
-        for (int i = 0; i < c.length; i++) if (val[c[i]] != solution[c[i]]) return false;
-        return true;
+        int m = 0;
+        // Çözüme bakılmaz; bakılsa parlamaması yanlışı belli ederdi
+        for (int i = 0; i < c.length; i++) if (val[c[i]] != 0) m |= 1 << val[c[i]] - 1;
+        return m == grid.full;
     }
 
     String save() {
@@ -210,7 +220,9 @@ final class Game {
             g.mistakes = mistakes;
             g.hints = hints;
             g.done = done == 1;
-            g.lost = lost == 1;
+            g.lost = lost == 1 && g.limited();
+            // Sınırsız başlanan eski kayıt bir hak daha alır
+            if (!g.lost && !g.done && g.limited()) g.mistakes = Math.min(2, mistakes);
             g.day = day;
             for (int k = 0; k < 2; k++) for (int i = in.num(); i > 0; i--) (k == 0 ? g.undo : g.redo).add(in.list());
             return g;

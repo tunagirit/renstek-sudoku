@@ -24,6 +24,19 @@ public class GameTest {
             }
             g.restart(); int last = 0; for (int c = 0; c < g.grid.cells; c++) if (!g.fixed(c)) last = g.enter(c, m.solution[c], false, true);
             check(last == Game.SOLVED && g.done, "bitmedi");
+            // Yanlış sayı doğruyla aynı davranmalı: notlar silinir, yalnızca dolu tahtada sayılır
+            g.restart(); int at = 0; while (g.fixed(at)) at++;
+            int bad = m.solution[at] % g.grid.n + 1, peer = -1;
+            for (int p : g.grid.peers[at]) if (!g.fixed(p)) { peer = p; break; }
+            g.enter(peer, bad, true, true); check(g.enter(at, bad, false, true) == Game.WRONG && g.notes[peer] == 0, "not hatayı belli ediyor");
+            check(g.wrongWhenFull() == 0, "dolmadan sayıldı");
+            for (int c = 0; c < g.grid.cells; c++) if (!g.fixed(c) && c != at) g.enter(c, m.solution[c], false, true);
+            check(g.wrongWhenFull() == 1 && !g.done, "dolu tahta"); check(g.enter(at, m.solution[at], false, true) == Game.SOLVED, "düzeltince bitmedi");
+            for (int l = 0; l < 5; l++) {
+                Game q = new Game(m.grid, l, m.givens, m.solution); q.mistakes = 7; q.lost = true; Game z = Game.load(q.save());
+                check(q.limited() == l > 2 && z.lost == l > 2, "sınır " + l);
+                q.lost = false; check(Game.load(q.save()).mistakes == (l > 2 ? 2 : 7), "eski kayıt " + l);
+            }
         }
         for (String s : new String[]{"", "1", "2;0;", "1;0;0;0;0;0;0;0;;1,2;"}) check(Game.load(s) == null, "bozuk kayıt açıldı");
         System.out.println("oyun testleri tamam");
