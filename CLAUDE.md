@@ -1,0 +1,59 @@
+# Renstek oyunları (yeni proje)
+
+Eski Rust oyunlarından bağımsız, sıfırdan yazılır. Eski kod buraya taşınmaz. Sıra: önce Sudoku; o bitince aynı düzen diğer oyunlara.
+Akış: özellikler → tasarım seçimi → sesleri dinletme → oynanabilir sürüm. Kullanıcı onaylamadan sonraki adıma geçilmez.
+
+## Ortak kurallar (tüm oyunlar)
+- Yalnızca Android. Saf Java ve Canvas, harici kütüphane yok, küçük APK.
+- Tek koddan iki APK, birlikte güncellenir: Legacy (Android 1.1–4.4) ve Modern (Android 5.0–17).
+- Android'in sonradan eklenen sınıfları yalnızca `core/Modern.java` içinde kullanılır; `derle.js` her çağrının sürümünü denetler.
+- Android 1.1 şimdilik kâğıt üstünde desteklenir; denenmeden "denendi" denmez.
+- Yenileme hızı: Modern cihazın en yükseğine çıkar, Legacy 60 Hz. Hareketler deltaTime ile; ekranda hareket yokken çizim durur.
+- İnternetsiz çalışır, kendiliğinden kaydeder ve kaldığı yerden sürer. Reklam yok.
+- Telefon, tablet, katlanabilir (açık ve kapalı), bölünmüş ve yatay ekranda düzgün çalışır; ekran değişince oyun yeniden başlamaz. Yayından önce hepsinde denenir.
+- Arayüz sade. Oyun adı Space Grotesk; bu yazı tipinde olmayan alfabelerde uyumlu başka bir yazı tipi.
+- Turuncu her yerde `#F26B1F`.
+- 82 dilin hepsi iki APK'da da olur; eski telefonun gösteremediği yazılar pakette hazır durur.
+- Diller `<oyun>/assets/<kod>.txt` içinde (`anahtar=metin`); yeni metin 82 dosyaya da eklenir. `diller.js` eksik anahtarı, `{0}` yerlerini ve yabancı harfi denetler, `derle.js` bunu kendisi çağırır. Liste `Text.LANGS` içinde; font işaretleri için `node kaynak/diller.js <oyun> yaz`.
+- Manrope'un harfi yetmeyen dilde sistem fontu kullanılır. Telefonun gösteremediği dil listede çıkmaz.
+- Arapça, Farsça, İbranice ve Urducada ekran `Ui.mirror` ile aynalanır; tahta, araçlar ve rakam tuşları aynalanmaz.
+- Ana ekranda zorluk yazmaz; "Oyna"ya basınca seçilir.
+- Ana ekranın sol altında sürüm (`v0.1.0`). Ayarların en altında Renstek imzası ve sürüm.
+- Ses ve titreşim için ayrı anahtar. Titreşim donanımı yoksa anahtar kapalı ve kilitli; bunu bildirmeyen eski sürümlerde (3.0 öncesi) açılabilir kalır.
+- Puanın adı RensPoint (R yazan para, `Ui.coin`). Yalnızca oynayarak kazanılır, gerçek parayla satılmaz. Mağazada sadece görünüm: 12 vurgu rengi, 6 tahta biçimi, 12 rakam stili; ucuz olmasın (300-1500).
+- Tema: Otomatik, Açık, Koyu; koyu modun türü ayrıca Normal ya da AMOLED. Renk körü modunun türleri vardır. Gereksiz ayar eklenmez (notları silme ve aralık ayarı kaldırıldı).
+- Fontlar `fontlar.js` ile Google Fonts'tan iner: yazılar Manrope, oyun adı Space Grotesk, rakam stilleri `r1`-`r11`.
+- Renk körü modu (yüksek karşıtlık, desen/sembol), klavye ve trackball desteği.
+- Başarımlar/rozetler, ayrıntılı istatistik, nasıl oynanır.
+- "Kahve ısmarla" şimdilik yok.
+- Kimlik `com.renstek.<oyun>`.
+
+## Görünüm
+- Seçilen tasarım: B Karo (`tasarim/sudoku.html`, 2026-12-31). Her hücre, düğme ve ayar grubu yuvarlak köşeli karo; açık gri zemin, beyaz karo, turuncu ana düğme. Diğer oyunlar da bu düzeni kullanır.
+- Ses: tek kayıt, `res/raw/tok.wav` (Kenney Impact Sounds, CC0; `ses/tok.js` içindeki 1 "Yumuşak"). Kullanıcı seçti. Rakam koyarken normal, notta kısık, hatada iki kez; hücre seçerken ses yok. Melodi, hışırtı, ince ses eklenmez. Ses gecikmesin diye dosya 48 kHz kalır (hızlı ses yolu), `Feel.wake` her dokunuşta çıkışı uyanık tutar, ses titreşimden önce çalınır.
+
+## Sudoku
+- Türler: Klasik 9x9, Killer (kafes toplamlı), Diagonal/X, Mini (4x4, 6x6), Büyük (12x12 veya 16x16), Düzensiz/Jigsaw, Hyper (Windoku).
+- Kolay, Orta, Zor, Uzman, Usta; her türde serbest oyun, kilitli bölüm yok.
+- Not (kalem) modu, otomatik not doldurma, otomatik not silme.
+- Hatalı girişleri, çakışan satır/sütun/kutuyu ve aynı sayıları vurgulama.
+- Killer: kafes toplamı ve kalan toplam küçük yazıyla görünür.
+- Geri al, ileri al, yeniden başlat.
+- İpucu sayıyı vermekle kalmaz, sonraki mantıksal adımı açıklar.
+- Süre; isteğe bağlı hata sınırı.
+- Tahta biçimi, rakam stili ve renk seçimi (mağazadan).
+- Günlük bulmaca: Klasik ve Killer ayrı.
+
+## GitHub sayfası (tüm oyunlarda aynı)
+- Sayfa elle yazılmaz: `node kaynak/sayfa.js <oyun> <repo klasörü>` afişi, README'yi ve repo içeriğini tek şablondan üretir. Oyuna özel yalnızca `<oyun>/sayfa/sayfa.json` (ad, iki satır afiş yazısı, "Nedir" cümlesi, beş özellik satırı; İngilizce ve Türkçe) ile `CHANGELOG.md`.
+- Beş görüntü, hep bu ad ve sırayla: `ana-ekran` (yarım kalan oyunlu ana ekran), `oyun` (açık tema, seçili hücre), `ozellik` (oyunu ayıran özellik), `koyu` (`oyun` ile aynı an, koyu tema), `tablet` (aynı oyun, yatay). Telefon 540x1200, tablet 1280x800.
+- Görüntüler İngilizce, varsayılan görünümle, saat 10:00 ve temiz durum çubuğuyla `<oyun>/gorsel.js` ile çekilir. Afişte `oyun` ve `koyu` yan yana durur.
+- Paketler: `renstek-<oyun>-<sürüm>.apk` (Android 5–17; Game Launcher bu adı arar) ve `renstek-<oyun>-<sürüm>-legacy.apk` (1.1–4.4). Normal sürümde hiçbir yere "modern" yazılmaz, uygulama adı yalnızca `Sudoku`; eskisinin adı `Sudoku Legacy`.
+
+## Sürüm numaraları
+- İlk yayın `0.1.0`. Düzeltme üçüncü haneyi artırır (`0.1.9`'dan sonra `0.1.10`), yeni özellik ikinciyi artırıp üçüncüyü sıfırlar (`0.2.0`).
+- `1.0.0`'a geçilmez, harfli numara kullanılmaz. Numara için ayrıca onay istenmez.
+
+## Komutlar
+- Kural testi: `bash kaynak/test.sh [bulmaca sayısı]`
+- İki APK: `node kaynak/derle.js sudoku` → `dist/`

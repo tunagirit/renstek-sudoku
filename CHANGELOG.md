@@ -1,0 +1,14 @@
+# Değişiklik Günlüğü
+
+## [0.1.0] – 2026-12-31
+
+Sıfırdan yazılan yeni Renstek Sudoku'nun ilk sürümü.
+
+- Sekiz tür: Klasik, Killer, X, Mini 4x4, Mini 6x6, Büyük 12x12, Düzensiz, Hyper
+- Kolaydan Ustaya beşe kadar seviye, günlük bulmaca
+- Nedenini anlatan ipucu, notlar, geri al ve ileri al
+- RensPoint mağazası: 12 renk, 6 tahta biçimi, 12 rakam stili
+- Açık, koyu ve AMOLED tema, renk körü modları
+- 82 dil, sağdan sola dillerde ters düzen
+- Telefon, tablet, katlanabilir ve yatay ekran
+- İki paket: Android 5.0 – 17 ve Android 1.1 – 4.4
