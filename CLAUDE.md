@@ -8,7 +8,8 @@ Akış: özellikler → tasarım seçimi → sesleri dinletme → oynanabilir s�
 - Tek koddan iki APK, birlikte güncellenir: Legacy (Android 1.1–4.4) ve Modern (Android 5.0–17).
 - Android'in sonradan eklenen sınıfları yalnızca `core/Modern.java` içinde kullanılır; `derle.js` her çağrının sürümünü denetler.
 - Android 1.1 şimdilik kâğıt üstünde desteklenir; denenmeden "denendi" denmez.
-- Yenileme hızı: Modern cihazın en yükseğine çıkar, Legacy 60 Hz. Hareketler deltaTime ile; ekranda hareket yokken çizim durur.
+- Yenileme hızı: Android 15+ animasyonda en yüksek hız istenir, öncekilerde telefon seçer; ekran kipi elle değiştirilmez ve manifeste `appCategory="game"` konmaz (ikisi de açılışta donmaya yol açabilir). Hareketler deltaTime ile; ekranda hareket yokken çizim durur.
+- Açılış: uygulama açıldığı gibi kullanılır. İlk kareden önce yalnızca o karenin gerektirdiği iş yapılır; sesler sonra yüklenir.
 - İnternetsiz çalışır, kendiliğinden kaydeder ve kaldığı yerden sürer. Reklam yok.
 - Telefon, tablet, katlanabilir (açık ve kapalı), bölünmüş ve yatay ekranda düzgün çalışır; ekran değişince oyun yeniden başlamaz. Yayından önce hepsinde denenir.
 - Arayüz sade. Oyun adı Space Grotesk; bu yazı tipinde olmayan alfabelerde uyumlu başka bir yazı tipi.
@@ -23,6 +24,7 @@ Akış: özellikler → tasarım seçimi → sesleri dinletme → oynanabilir s�
 - Puanın adı RensPoint (R yazan para, `Ui.coin`). Yalnızca oynayarak kazanılır, gerçek parayla satılmaz. Mağazada sadece görünüm: 12 vurgu rengi, 6 tahta biçimi, 12 rakam stili; ucuz olmasın (300-1500).
 - Tema: Otomatik, Açık, Koyu; koyu modun türü ayrıca Normal ya da AMOLED. Renk körü modunun türleri vardır. Gereksiz ayar eklenmez (notları silme ve aralık ayarı kaldırıldı).
 - Fontlar `fontlar.js` ile Google Fonts'tan iner: yazılar Manrope, oyun adı Space Grotesk, rakam stilleri `r1`-`r11`.
+- Titreşim: Android 8 öncesinde süreler ayrıdır (`Feel.OLD_MS`, en kısası 20 ms); eski motorlar kısa titreşimi hissettirmez.
 - Renk körü modu (yüksek karşıtlık, desen/sembol), klavye ve trackball desteği.
 - Başarımlar/rozetler, ayrıntılı istatistik, nasıl oynanır.
 - "Kahve ısmarla" şimdilik yok.
@@ -39,6 +41,8 @@ Akış: özellikler → tasarım seçimi → sesleri dinletme → oynanabilir s�
 - Not (kalem) modu, otomatik not doldurma, otomatik not silme.
 - Hatalı girişleri, çakışan satır/sütun/kutuyu ve aynı sayıları vurgulama.
 - Killer: kafes toplamı ve kalan toplam küçük yazıyla görünür.
+- Seçili hücreye yeniden dokununca seçim kalkar.
+- Oyun menüsünün son düğmesi "Oyunu sil" (kırmızı): "Emin misin?" diye sorar, onaylanınca kaydı siler, ana ekrana döner. Kaydederek çıkmak için geri tuşu ya da sol üstteki ok.
 - Geri al, ileri al, yeniden başlat.
 - İpucu sayıyı vermekle kalmaz, sonraki mantıksal adımı açıklar.
 - Süre; isteğe bağlı hata sınırı.

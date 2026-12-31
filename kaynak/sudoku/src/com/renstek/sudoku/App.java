@@ -16,14 +16,14 @@ import renstek.core.Ui;
 
 /** Sudoku'nun bütün ekranları (B Karo tasarımı). */
 final class App extends Ui {
-    static final String VERSION = "0.1.1";
+    static final String VERSION = "0.1.2";
     // Ekranlar
     private static final int HOME = 0, TYPES = 1, GAME = 2, SETTINGS = 3, STATS = 4, SHOP = 5, HOW = 6, LANGUAGES = 7;
     // Alttan açılan paneller
-    private static final int NONE = 0, LEVELS = 1, DAILY = 2, MENU = 3, WON = 4, LOST = 5, PICK = 6, MAKING = 7;
+    private static final int NONE = 0, LEVELS = 1, DAILY = 2, MENU = 3, WON = 4, LOST = 5, PICK = 6, MAKING = 7, SURE = 8;
     // Dokunma kimlikleri
     private static final int GO = 1, SHEET = 2, CLOSE = 3, BACK = 4, KIND = 5, LEVEL = 6, DAY = 7, RESUME = 8, CELL = 9, DIGIT = 10,
-            TOOL = 11, RESTART = 12, FILL = 13, ROW = 14, CHOOSE = 15, ITEM = 16, HINT_NEXT = 17, AGAIN = 18, UNLIMIT = 19, STAT = 20, SWALLOW = 21, TONGUE = 22;
+            TOOL = 11, RESTART = 12, FILL = 13, ROW = 14, CHOOSE = 15, ITEM = 16, HINT_NEXT = 17, AGAIN = 18, UNLIMIT = 19, STAT = 20, SWALLOW = 21, TONGUE = 22, DISCARD = 23;
     private static final int UNDO = 0, REDO = 1, NOTE = 2, HINT = 3, ERASE = 4;
     private static final String[] SLOT = {"oyun.txt", "gunluk0.txt", "gunluk1.txt"};
     private static final int MODE = 0, DARK = 1, LANG = 2, SOUND = 3, HAPTIC = 4, ERRORS = 5, LIMIT = 6, TIMER = 7, BLIND = 8;
@@ -230,6 +230,16 @@ final class App extends Ui {
 
     private void leave() {
         save();
+        show(HOME);
+    }
+
+    /** Oyunu kaydıyla birlikte siler. */
+    private void discard() {
+        handler.removeCallbacks(saver);
+        dirty = false;
+        store.save(SLOT[slot], "");
+        slots[slot] = game = null;
+        sel = -1;
         show(HOME);
     }
 
@@ -442,7 +452,7 @@ final class App extends Ui {
             feel.play(Feel.TICK);
         } else if (i == HINT) hint();
         else if (i == ERASE) {
-            if (game.erase(sel) == Game.NOTHING) return;
+            if (sel < 0 || game.erase(sel) == Game.NOTHING) return;
             feel.play(Feel.NOTE);
             changed();
         } else {
@@ -564,7 +574,8 @@ final class App extends Ui {
             case RESUME: enterGame(a, slots[a]); break;
             case CELL:
                 if (hintCell >= 0) break;
-                sel = a;
+                // Seçili hücreye yeniden dokununca seçim kalkar
+                sel = sel == a ? -1 : a;
                 break;
             case DIGIT: digit(a); break;
             case TOOL: tool(a); break;
@@ -578,6 +589,7 @@ final class App extends Ui {
                 changed();
                 closeAfterRestart();
                 break;
+            case DISCARD: discard(); break;
             case FILL:
                 closeSheet();
                 if (game.fillNotes()) changed();
@@ -711,10 +723,12 @@ final class App extends Ui {
     }
 
     private void button(float l, float t, float rr, float b, String s, String side, int id, int arg, boolean main) {
-        int c = main ? accent : tile;
+        // Silme düğmesi her temada kırmızıdır
+        boolean danger = id == DISCARD || id == SHEET && arg == SURE;
+        int c = danger ? 0xFFD3303A : main ? accent : tile;
         if (pressed(id, arg)) c = mix(c, ink, .12f);
         box(l, t, rr, b, 16 * dp, c);
-        int fg = main ? onAccent : ink;
+        int fg = danger ? 0xFFFFFFFF : main ? onAccent : ink;
         float y = (t + b) / 2;
         if (side == null) text(s, (l + rr) / 2, y, (main ? 21 : 19) * dp, fg, CENTER, main ? bold : normal, rr - l - 24 * dp);
         else {
@@ -1180,7 +1194,7 @@ final class App extends Ui {
         boolean modal = sheet == MAKING;
         hit(-getWidth(), 0, 2 * getWidth(), getHeight(), modal ? SWALLOW : CLOSE, 0, modal);
         float w = Math.min(x1 - x0, 480 * dp), l = x0 + (x1 - x0 - w) / 2, r = l + w, pad = 20 * dp;
-        int rows = sheet == LEVELS ? Grid.levels(kind) + 1 : sheet == DAILY ? 2 : sheet == MENU ? 4 : sheet == WON ? 2 : sheet == LOST ? 3 : sheet == PICK ? OPTIONS[pick] : 0;
+        int rows = sheet == LEVELS ? Grid.levels(kind) + 1 : sheet == DAILY ? 2 : sheet == MENU ? 4 : sheet == WON || sheet == SURE ? 2 : sheet == LOST ? 3 : sheet == PICK ? OPTIONS[pick] : 0;
         float extra = sheet == WON ? (150 + 26 * Grid.bits(wonBadges)) * dp : sheet == LOST ? paragraph(t("lostText"), 0, 0, w - pad * 2, 16 * dp, 0, false) + 58 * dp : sheet == MAKING ? 150 * dp : sheet == LEVELS ? 0 : 44 * dp;
         float full = y1 - y0 - 20 * dp, bh = Math.min(58 * dp, (full - extra - pad * 2) / Math.max(1, rows) - 10 * dp), step = bh + 10 * dp;
         float h = pad * 2 + extra + rows * step - (rows > 0 ? 10 * dp : 0), y = y1 - h + (1 - ease(slide)) * h * .6f;
@@ -1236,7 +1250,7 @@ final class App extends Ui {
             button(l, y + step * 2, r, y + step * 2 + bh, t("home"), null, GO, HOME, false);
             return;
         }
-        text(t(sheet == DAILY ? "daily" : sheet == MENU ? "menu" : SETTING[pick]), l + 4 * dp, y + 14 * dp, 20 * dp, ink, LEFT, bold, r - l);
+        text(t(sheet == DAILY ? "daily" : sheet == MENU ? "menu" : sheet == SURE ? "sure" : SETTING[pick]), l + 4 * dp, y + 14 * dp, 20 * dp, ink, LEFT, bold, r - l);
         y += extra;
         if (sheet == DAILY) {
             for (int i = 0; i < 2; i++) {
@@ -1250,7 +1264,11 @@ final class App extends Ui {
             button(l, y, r, y + bh, t("fill"), "", FILL, 0, false);
             button(l, y + step, r, y + step + bh, t("restart"), "", RESTART, 0, false);
             button(l, y + step * 2, r, y + step * 2 + bh, t("how"), "", GO, HOW, false);
-            button(l, y + step * 3, r, y + step * 3 + bh, t("home"), "", GO, HOME, false);
+            button(l, y + step * 3, r, y + step * 3 + bh, t("delete"), "", SHEET, SURE, false);
+        } else if (sheet == SURE) {
+            // Vazgeç, menüdeki silme düğmesinin yerinde durur; çift dokunuş oyunu silmez
+            button(l, y, r, y + bh, t("delete"), null, DISCARD, 0, false);
+            button(l, y + step, r, y + step + bh, t("cancel"), null, CLOSE, 0, false);
         } else for (int i = 0; i < rows; i++) {
             float yy = y + step * i;
             button(l, yy, r, yy + bh, t(SETTING[pick] + i), "", CHOOSE, i, false);

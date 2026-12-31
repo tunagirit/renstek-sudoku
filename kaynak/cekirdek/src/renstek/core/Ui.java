@@ -70,7 +70,6 @@ public abstract class Ui extends View {
         setFocusable(true);
         setFocusableInTouchMode(true);
         if (Modern.SDK >= 21) Modern.edges(a, this);
-        if (Modern.SDK >= 23) Modern.fastest(a);
         if (Modern.SDK >= 35) Modern.highRate(this);
     }
 

@@ -10,7 +10,6 @@ import android.media.SoundPool;
 import android.os.Build;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
-import android.view.Display;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
@@ -88,25 +87,17 @@ final class Modern {
 
     /** 30 */
     private static void controller(Window w, boolean light) {
+        // Android 11, pencerenin görünümü kurulmadan sorulursa çöker
+        w.getDecorView();
         WindowInsetsController c = w.getInsetsController();
         int m = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
         if (c != null) c.setSystemBarsAppearance(light ? m : 0, m);
     }
 
-    /** 23: ekranın aynı çözünürlükteki en hızlı kipini ister. */
-    static void fastest(Activity a) {
-        Display d = a.getWindowManager().getDefaultDisplay();
-        Display.Mode now = d.getMode(), best = now;
-        Display.Mode[] all = d.getSupportedModes();
-        for (int i = 0; i < all.length; i++)
-            if (all[i].getPhysicalWidth() == now.getPhysicalWidth() && all[i].getPhysicalHeight() == now.getPhysicalHeight()
-                    && all[i].getRefreshRate() > best.getRefreshRate() + .1f) best = all[i];
-        WindowManager.LayoutParams p = a.getWindow().getAttributes();
-        p.preferredDisplayModeId = best.getModeId();
-        a.getWindow().setAttributes(p);
-    }
-
-    /** 35: değişken hızlı ekranda animasyon en yüksek hızda çizilsin. */
+    /**
+     * 35: animasyon en yüksek hızda çizilsin. Ekran kipi (preferredDisplayModeId) elle seçilmez:
+     * bazı telefonlarda kip değişirken ekran birkaç saniye donabilir.
+     */
     static void highRate(View v) {
         v.setRequestedFrameRate(View.REQUESTED_FRAME_RATE_CATEGORY_HIGH);
     }

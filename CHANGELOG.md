@@ -1,5 +1,13 @@
 # Değişiklik Günlüğü
 
+## [0.1.2] – 2027-01-01
+
+- Android 11'de açılışta çökmeye yol açabilecek hata giderildi
+- Açılışta donmaya yol açabilecek işler kaldırıldı
+- Seçili kareye yeniden dokununca seçim kalkar
+- Oyun menüsünde "Ana menü" yerine "Oyunu sil": sorup onay alınca oyunu kaydıyla siler
+- Android 8 öncesinde düğme titreşimi artık hissedilir
+
 ## [0.1.1] – 2027-01-01
 
 - Yeni sesler: düğme, rakam, not, hata, tamamlama ve bitiş için ayrı, yumuşak ahşap vuruşlar
