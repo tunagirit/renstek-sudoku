@@ -51,7 +51,7 @@ Akış: özellikler → tasarım seçimi → sesleri dinletme → oynanabilir s�
 - Günlük bulmaca: Klasik ve Killer ayrı.
 
 ## GitHub sayfası (tüm oyunlarda aynı)
-- Sayfa elle yazılmaz: `node kaynak/sayfa.js <oyun> <repo klasörü>` afişi, README'yi ve repo içeriğini tek şablondan üretir. Oyuna özel yalnızca `<oyun>/sayfa/sayfa.json` (ad, iki satır afiş yazısı, "Nedir" cümlesi, beş özellik satırı; İngilizce ve Türkçe) ile `CHANGELOG.md`.
+- Sayfa elle yazılmaz: `node kaynak/sayfa.js <oyun> <repo klasörü>` afişi, README'yi ve repo içeriğini tek şablondan üretir. Oyuna özel yalnızca `<oyun>/sayfa/sayfa.json` (ad, iki satır afiş yazısı, "Nedir" cümlesi, beş özellik satırı; İngilizce ve Türkçe) ile `CHANGELOG.md` ve `CHANGELOG.en.md` (Renstek Apps'teki Değişiklikler ekranı ikisini okur, birlikte güncellenir).
 - Beş görüntü, hep bu ad ve sırayla: `ana-ekran` (yarım kalan oyunlu ana ekran), `oyun` (açık tema, seçili hücre), `ozellik` (oyunu ayıran özellik), `koyu` (`oyun` ile aynı an, koyu tema), `tablet` (aynı oyun, yatay). Telefon 540x1200, tablet 1280x800.
 - Görüntüler İngilizce, varsayılan görünümle, saat 10:00 ve temiz durum çubuğuyla `<oyun>/gorsel.js` ile çekilir. Afişte `oyun` ve `koyu` yan yana durur.
 - Paketler: `renstek-<oyun>-<sürüm>.apk` (Android 5–17; Game Launcher bu adı arar) ve `renstek-<oyun>-<sürüm>-legacy.apk` (1.1–4.4). Normal sürümde hiçbir yere "modern" yazılmaz, uygulama adı yalnızca `Sudoku`; eskisinin adı `Sudoku Legacy`.
