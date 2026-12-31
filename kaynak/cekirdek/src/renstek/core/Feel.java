@@ -13,7 +13,7 @@ import android.os.Vibrator;
 public final class Feel {
     public static final int TICK = 0, PLACE = 1, NOTE = 2, ERROR = 3, DONE = 4, WIN = 5;
     // Tür başına: ses yüksekliği, titreşim süresi (ms), gücü
-    private static final float[] VOLUME = {.35f, .9f, .25f, .8f, .9f, 1f};
+    private static final float[] VOLUME = {.35f, .9f, .35f, .8f, .9f, 1f};
     private static final int[] MS = {8, 14, 8, 40, 24, 60}, POWER = {60, 110, 50, 200, 140, 200};
 
     // Ses çıkışı son dokunuştan sonra bu kadar uyanık kalır (ms)
@@ -26,7 +26,8 @@ public final class Feel {
     private final AudioManager audio;
     private final Handler thread;
     private SoundPool pool;
-    private int id, warm;
+    private final int[] ids = new int[6];
+    private int warm;
     private volatile boolean here;
     private long touched;
     private final Runnable cool = new Runnable() {
@@ -40,7 +41,8 @@ public final class Feel {
         }
     };
 
-    public Feel(final Context c, final int res) {
+    /** res: sesler, yukarıdaki sırayla (TICK … WIN). */
+    public Feel(final Context c, final int[] res) {
         vibrator = (Vibrator) c.getSystemService(Context.VIBRATOR_SERVICE);
         audio = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
         canVibrate = vibrator != null && (Modern.SDK < 11 || Modern.hasVibrator(vibrator));
@@ -50,7 +52,7 @@ public final class Feel {
         thread.post(new Runnable() {
             public void run() {
                 pool = Modern.SDK >= 21 ? Modern.pool() : new SoundPool(4, AudioManager.STREAM_MUSIC, 0);
-                id = pool.load(c, res, 1);
+                for (int i = 0; i < res.length; i++) ids[i] = pool.load(c, res[i], 1);
             }
         });
     }
@@ -70,7 +72,7 @@ public final class Feel {
             public void run() {
                 touched = SystemClock.uptimeMillis();
                 if (warm != 0 || !loud()) return;
-                warm = pool.play(id, 0, 0, 0, -1, 1);
+                warm = pool.play(ids[PLACE], 0, 0, 0, -1, 1);
                 if (warm != 0) thread.postDelayed(cool, AWAKE);
             }
         });
@@ -89,29 +91,12 @@ public final class Feel {
         thread.post(new Runnable() {
             public void run() {
                 // Önce ses: titreşim çağrısı onu bekletmesin
-                boolean play = s && loud();
-                if (play) tok(VOLUME[kind]);
+                if (s && loud()) pool.play(ids[kind], VOLUME[kind], VOLUME[kind], 1, 0, 1);
                 if (h) {
                     if (Modern.SDK >= 26) Modern.vibrate(vibrator, MS[kind], POWER[kind]);
                     else vibrator.vibrate(MS[kind]);
                 }
-                if (!play) return;
-                if (kind == ERROR) again(110, .8f);
-                if (kind == DONE || kind == WIN) again(120, 1);
-                if (kind == WIN) again(240, 1);
             }
         });
-    }
-
-    private void again(int delay, final float volume) {
-        thread.postDelayed(new Runnable() {
-            public void run() {
-                tok(volume);
-            }
-        }, delay);
-    }
-
-    private void tok(float v) {
-        pool.play(id, v, v, 1, 0, 1);
     }
 }

@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tunagirit/renstek-sudoku/releases/download/v0.1.0/renstek-sudoku-0.1.0.apk"><img src="https://img.shields.io/badge/%E2%AC%87_Download_for_Android-F26B1F?style=for-the-badge" alt="⬇ Download for Android"></a>
-  <a href="https://github.com/tunagirit/renstek-sudoku/releases/download/v0.1.0/renstek-sudoku-0.1.0-legacy.apk"><img src="https://img.shields.io/badge/Legacy%3A_Android_1.1_%E2%80%93_4.4-455a64?style=for-the-badge" alt="Legacy: Android 1.1 – 4.4"></a>
+  <a href="https://github.com/tunagirit/renstek-sudoku/releases/download/v0.1.1/renstek-sudoku-0.1.1.apk"><img src="https://img.shields.io/badge/%E2%AC%87_Download_for_Android-F26B1F?style=for-the-badge" alt="⬇ Download for Android"></a>
+  <a href="https://github.com/tunagirit/renstek-sudoku/releases/download/v0.1.1/renstek-sudoku-0.1.1-legacy.apk"><img src="https://img.shields.io/badge/Legacy%3A_Android_1.1_%E2%80%93_4.4-455a64?style=for-the-badge" alt="Legacy: Android 1.1 – 4.4"></a>
 </p>
 
 <p align="center">
@@ -51,17 +51,17 @@ A plain sudoku for phones and tablets, with eight kinds of puzzle. No ads, no ac
 | ⏸️ **Picks up where you left off** | Your game waits for you, even after the app is closed. |
 | 🪙 **RensPoint shop** | Earn points by playing and spend them on 12 colours, 6 board shapes and 12 digit styles. Never sold for money. |
 | 🌗 **Themes** | Light, dark, AMOLED black or automatic, plus colour-blind modes. |
-| 🔊 **Sound and vibration** | One soft sound and light touches. Turn either off in the settings. |
+| 🔊 **Sound and vibration** | Short, soft wooden taps and light touches. Turn either off in the settings. |
 | 🌍 **82 languages** | Opens in your phone's language; change it in the settings. |
 | 📐 **Every screen** | Phone, tablet, foldable, split screen and landscape. |
-| 🪶 **Tiny** | About 400 KB. The screen is redrawn only when something changes. |
+| 🪶 **Tiny** | About 450 KB. The screen is redrawn only when something changes. |
 
 ### 📲 Install
-1. Download [renstek-sudoku-0.1.0.apk](https://github.com/tunagirit/renstek-sudoku/releases/download/v0.1.0/renstek-sudoku-0.1.0.apk). It needs Android 5.0 or later.
+1. Download [renstek-sudoku-0.1.1.apk](https://github.com/tunagirit/renstek-sudoku/releases/download/v0.1.1/renstek-sudoku-0.1.1.apk). It needs Android 5.0 or later.
 2. Tap the file and, if asked, allow installing from this source.
 3. If Play Protect warns you, choose to install anyway under the details. The app is not in a store yet.
 
-For Android 1.1 – 4.4 there is **Sudoku Legacy**: [renstek-sudoku-0.1.0-legacy.apk](https://github.com/tunagirit/renstek-sudoku/releases/download/v0.1.0/renstek-sudoku-0.1.0-legacy.apk). It has not been tried on a real old phone yet.
+For Android 1.1 – 4.4 there is **Sudoku Legacy**: [renstek-sudoku-0.1.1-legacy.apk](https://github.com/tunagirit/renstek-sudoku/releases/download/v0.1.1/renstek-sudoku-0.1.1-legacy.apk). It has not been tried on a real old phone yet.
 
 ---
 
@@ -83,17 +83,17 @@ Telefonda ve tablette çalışan, sekiz türü olan sade bir sudoku. Reklam, hes
 | ⏸️ **Kaldığın yerden devam** | Uygulama kapansa da yarım kalan oyun durur. |
 | 🪙 **RensPoint mağazası** | Oynadıkça puan kazan; 12 renk, 6 tahta biçimi ve 12 rakam stiline harca. Parayla satılmaz. |
 | 🌗 **Tema** | Açık, koyu, AMOLED siyah ya da otomatik; ayrıca renk körü modları. |
-| 🔊 **Ses ve titreşim** | Tek, yumuşak bir ses ve hafif dokunuşlar. İkisi de ayarlardan kapanır. |
+| 🔊 **Ses ve titreşim** | Kısa, yumuşak ahşap vuruşlar ve hafif dokunuşlar. İkisi de ayarlardan kapanır. |
 | 🌍 **82 dil** | Telefonun diliyle açılır, ayarlardan değiştirilebilir. |
 | 📐 **Her ekran** | Telefon, tablet, katlanabilir, bölünmüş ve yatay ekran. |
-| 🪶 **Minicik** | Yaklaşık 400 KB. Bir şey değişmedikçe ekran yeniden çizilmez. |
+| 🪶 **Minicik** | Yaklaşık 450 KB. Bir şey değişmedikçe ekran yeniden çizilmez. |
 
 ### 📲 Kurulum
-1. [renstek-sudoku-0.1.0.apk](https://github.com/tunagirit/renstek-sudoku/releases/download/v0.1.0/renstek-sudoku-0.1.0.apk) dosyasını indir. Android 5.0 ve üstü gerekir.
+1. [renstek-sudoku-0.1.1.apk](https://github.com/tunagirit/renstek-sudoku/releases/download/v0.1.1/renstek-sudoku-0.1.1.apk) dosyasını indir. Android 5.0 ve üstü gerekir.
 2. Dosyaya dokun, telefon isterse bu kaynaktan yüklemeye izin ver.
 3. Play Protect uyarırsa ayrıntılardan yine de yükle seçeneğini kullan. Uygulama henüz mağazada değil.
 
-Android 1.1 – 4.4 için **Sudoku Legacy** var: [renstek-sudoku-0.1.0-legacy.apk](https://github.com/tunagirit/renstek-sudoku/releases/download/v0.1.0/renstek-sudoku-0.1.0-legacy.apk). Gerçek bir eski telefonda henüz denenmedi.
+Android 1.1 – 4.4 için **Sudoku Legacy** var: [renstek-sudoku-0.1.1-legacy.apk](https://github.com/tunagirit/renstek-sudoku/releases/download/v0.1.1/renstek-sudoku-0.1.1-legacy.apk). Gerçek bir eski telefonda henüz denenmedi.
 
 ---
 

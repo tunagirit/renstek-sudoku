@@ -30,7 +30,8 @@ Akış: özellikler → tasarım seçimi → sesleri dinletme → oynanabilir s�
 
 ## Görünüm
 - Seçilen tasarım: B Karo (`tasarim/sudoku.html`, 2026-12-31). Her hücre, düğme ve ayar grubu yuvarlak köşeli karo; açık gri zemin, beyaz karo, turuncu ana düğme. Diğer oyunlar da bu düzeni kullanır.
-- Ses: tek kayıt, `res/raw/tok.wav` (Kenney Impact Sounds, CC0; `ses/tok.js` içindeki 1 "Yumuşak"). Kullanıcı seçti. Rakam koyarken normal, notta kısık, hatada iki kez; hücre seçerken ses yok. Melodi, hışırtı, ince ses eklenmez. Ses gecikmesin diye dosya 48 kHz kalır (hızlı ses yolu), `Feel.wake` her dokunuşta çıkışı uyanık tutar, ses titreşimden önce çalınır.
+- Ses kuralları: aşırı kısa, kuru, yankısız, sakin ve akustik; bip, lazer, oyun konsolu sesi olmaz. ElevenLabs ile üretilir (`sound-effects` becerisi, süre en düşük: 0,5 sn), `ses/aday.js` kırpıp 48 kHz yapar.
+- Sesler: altı an, altı dosya (`res/raw`: `dugme`, `rakam`, `not`, `hata`, `tamam`, `bitti`), hepsi `ses/aday.js` içindeki A adayları (kullanıcı seçti, 2027-01-01); `node kaynak/ses/aday.js <oyun>` yazar. `tamam` ve `bitti` rakam kaydının tekrarıdır. Hücre seçerken ses yok; hışırtı ve ince ses eklenmez. Eski ses `ses/eski/tok.wav`. Ses gecikmesin diye dosyalar 48 kHz kalır (hızlı ses yolu), `Feel.wake` her dokunuşta çıkışı uyanık tutar, ses titreşimden önce çalınır.
 
 ## Sudoku
 - Türler: Klasik 9x9, Killer (kafes toplamlı), Diagonal/X, Mini (4x4, 6x6), Büyük (12x12 veya 16x16), Düzensiz/Jigsaw, Hyper (Windoku).

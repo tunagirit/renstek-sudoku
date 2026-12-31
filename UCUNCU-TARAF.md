@@ -13,7 +13,6 @@
 | Poiret One | `r9.ttf` | Copyright (c) 2011, Denis Masharov | SIL OFL 1.1 |
 | Bangers | `r10.ttf` | Copyright 2010 The Bangers Project Authors (https://github.com/googlefonts/bangers) | SIL OFL 1.1 |
 | Black Ops One | `r11.ttf` | Copyright 2022 The PinyonScript Project Authors (https://github.com/SorkinType/Black-Ops) | SIL OFL 1.1 |
-| [Kenney](https://kenney.nl) Impact Sounds | `res/raw/tok.wav` | Kenney | CC0 1.0 |
 
 Yazı tipleri Google Fonts'tan alındı; rakam stillerinde yalnızca kullanılan harfler bulunur.
 Fonts come from Google Fonts; the digit styles contain only the glyphs in use.

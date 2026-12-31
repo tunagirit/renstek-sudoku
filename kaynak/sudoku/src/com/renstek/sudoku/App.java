@@ -16,7 +16,7 @@ import renstek.core.Ui;
 
 /** Sudoku'nun bütün ekranları (B Karo tasarımı). */
 final class App extends Ui {
-    static final String VERSION = "0.1.0";
+    static final String VERSION = "0.1.1";
     // Ekranlar
     private static final int HOME = 0, TYPES = 1, GAME = 2, SETTINGS = 3, STATS = 4, SHOP = 5, HOW = 6, LANGUAGES = 7;
     // Alttan açılan paneller
@@ -115,7 +115,7 @@ final class App extends Ui {
         super(a);
         store = new Store(a);
         speak();
-        feel = new Feel(a, R.raw.tok);
+        feel = new Feel(a, new int[] {R.raw.dugme, R.raw.rakam, R.raw.not, R.raw.hata, R.raw.tamam, R.raw.bitti});
         for (int i = 0; i < set.length; i++) set[i] = store.num(SETTING[i], SETTING_DEFAULT[i]);
         for (int i = 0; i < 3; i++) {
             worn[i] = store.num(GOODS[i], 0);

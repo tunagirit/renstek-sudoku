@@ -1,5 +1,9 @@
 # Değişiklik Günlüğü
 
+## [0.1.1] – 2027-01-01
+
+- Yeni sesler: düğme, rakam, not, hata, tamamlama ve bitiş için ayrı, yumuşak ahşap vuruşlar
+
 ## [0.1.0] – 2026-12-31
 
 Sıfırdan yazılan yeni Renstek Sudoku'nun ilk sürümü.
