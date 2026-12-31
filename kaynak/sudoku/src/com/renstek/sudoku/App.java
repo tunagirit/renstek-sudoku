@@ -16,7 +16,7 @@ import renstek.core.Ui;
 
 /** Sudoku'nun bütün ekranları (B Karo tasarımı). */
 final class App extends Ui {
-    static final String VERSION = "0.2.0";
+    static final String VERSION = "0.2.1";
     // Ekranlar
     private static final int HOME = 0, TYPES = 1, GAME = 2, SETTINGS = 3, STATS = 4, SHOP = 5, HOW = 6, LANGUAGES = 7;
     // Alttan açılan paneller
@@ -72,6 +72,8 @@ final class App extends Ui {
     private int slot;
     private Game game;
     private int kind, sel = -1;
+    /** Hücre seçili değilken tuşundan seçilip tahtada vurgulanan sayı; yoksa 0. */
+    private int mark;
     private boolean noteMode, focus, dirty;
     private long clock;
     private float[] pop = new float[144], glow = new float[144];
@@ -323,6 +325,7 @@ final class App extends Ui {
         store.put("kind", kind);
         statKind = kind;
         sel = -1;
+        mark = 0;
         noteMode = false;
         pop = new float[g.grid.cells];
         glow = new float[g.grid.cells];
@@ -358,7 +361,11 @@ final class App extends Ui {
 
     private void digit(int d) {
         if (hintCell >= 0) endHint();
-        if (sel < 0) return;
+        if (sel < 0) {
+            mark = mark == d ? 0 : d;
+            feel.play(Feel.TICK);
+            return;
+        }
         if (game.fixed(sel) || game.left(d) <= 0 && game.val[sel] != d && !noteMode) {
             feel.play(Feel.TICK);
             return;
@@ -575,6 +582,7 @@ final class App extends Ui {
                 if (hintCell >= 0) break;
                 // Seçili hücreye yeniden dokununca seçim kalkar
                 sel = sel == a ? -1 : a;
+                mark = 0;
                 break;
             case DIGIT: digit(a); break;
             case TOOL: tool(a); break;
@@ -585,6 +593,7 @@ final class App extends Ui {
             case RESTART:
                 game.restart();
                 sel = -1;
+                mark = 0;
                 changed();
                 closeAfterRestart();
                 break;
@@ -910,11 +919,11 @@ final class App extends Ui {
             float l = cl + i % cols * (kw + gapK), t = ky + i / cols * (kh + gapK);
             boolean erase = i == g.n, used2 = !erase && game.left(i + 1) <= 0;
             int id = erase ? TOOL : DIGIT, arg = erase ? ERASE : i + 1;
-            int c = used2 ? mix(bg, tile, .35f) : tile;
+            int c = !erase && sel < 0 && i + 1 == mark ? same : used2 ? mix(bg, tile, .35f) : tile;
             box(l, t, l + kw, t + kh, r(12 * dp), pressed(id, arg) ? mix(c, accent, .45f) : c);
             if (erase) icon(del, l + kw / 2, t + kh / 2, 26 * dp, ink);
             else {
-                number("" + (i + 1), l + kw / 2, t + kh / 2, Math.min(28 * dp, kh * .6f), used2 ? mix(bg, muted, .5f) : ink, digitFace, kw - 10 * dp);
+                number("" + (i + 1), l + kw / 2, t + kh / 2, Math.min(28 * dp, kh * .6f), used2 && c != same ? mix(bg, muted, .5f) : ink, digitFace, kw - 10 * dp);
                 if (noteMode && !used2 && !small) icon(pen, l + kw - 11 * dp, t + 11 * dp, 11 * dp, mine);
             }
             hit(l - gapK / 2, t - gapK / 2, l + kw + gapK / 2, t + kh + gapK / 2, id, arg, true);
@@ -1030,7 +1039,7 @@ final class App extends Ui {
         int gaps = Math.max(n / g.boxW, n / g.boxH) - 1;
         cs = (size - gap * gaps) / n;
         Logic.Step step = hint == null ? null : hint[hintAt];
-        int look = hintCell >= 0 || sel < 0 ? 0 : game.val[sel];
+        int look = look();
         float cell = cs - 2 * half;
         for (int i = 0; i < g.cells; i++) {
             int x = i % n, y = i / n, v = game.val[i];
@@ -1080,6 +1089,11 @@ final class App extends Ui {
         if (g.cageOf != null) cageLines(g);
     }
 
+    /** Tahtada vurgulanan sayı. */
+    private int look() {
+        return hintCell >= 0 ? 0 : sel >= 0 ? game.val[sel] : mark;
+    }
+
     private boolean near(Grid g, int i) {
         return i == sel || Grid.has(g.peers[sel], i);
     }
@@ -1099,7 +1113,7 @@ final class App extends Ui {
             r -= cs * .05f;
         }
         float w = (r - l) / cols, h = (b - t) / rows, z = Math.min(w * 1.05f, h * .98f);
-        int look = sel >= 0 && hintCell < 0 ? game.val[sel] : 0;
+        int look = look();
         for (int d = 0; d < n; d++) {
             if ((m >> d & 1) == 0) continue;
             boolean cut = step != null && step.cell < 0 && Grid.has(step.out, i) && (step.digits >> d & 1) != 0;

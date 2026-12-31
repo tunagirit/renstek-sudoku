@@ -1,5 +1,9 @@
 # Değişiklik Günlüğü
 
+## [0.2.1] – 2027-01-01
+
+- Kare seçili değilken bir rakama basınca tahtadaki bütün o rakamlar vurgulanır; yeniden basınca kalkar
+
 ## [0.2.0] – 2027-01-01
 
 - Hatalar ve çakışan sayılar artık tahtada gösterilmez; ayarı kaldırıldı

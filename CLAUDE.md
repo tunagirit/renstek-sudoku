@@ -41,7 +41,7 @@ Akış: özellikler → tasarım seçimi → sesleri dinletme → oynanabilir s�
 - Not (kalem) modu, otomatik not doldurma, otomatik not silme.
 - Hatalar ve çakışan sayılar gösterilmez, ayarı da yoktur (hile sayılır): renk, ses ya da silinen notlar da belli etmez. Tahta yanlışla dolarsa yalnızca hata sayısı yazılır. Aynı sayılar vurgulanır.
 - Killer: kafes toplamı ve kalan toplam küçük yazıyla görünür.
-- Seçili hücreye yeniden dokununca seçim kalkar.
+- Seçili hücreye yeniden dokununca seçim kalkar. Hücre seçili değilken rakam tuşu tahtadaki o rakamları vurgular, yeniden basınca kaldırır (`App.mark`).
 - Oyun menüsünün son düğmesi "Oyunu sil" (kırmızı): "Emin misin?" diye sorar, onaylanınca kaydı siler, ana ekrana döner. Kaydederek çıkmak için geri tuşu ya da sol üstteki ok.
 - Geri al, ileri al, yeniden başlat.
 - İpucu sayıyı vermekle kalmaz, sonraki mantıksal adımı açıklar.
@@ -56,7 +56,7 @@ Akış: özellikler → tasarım seçimi → sesleri dinletme → oynanabilir s�
 - Paketler: `renstek-<oyun>-<sürüm>.apk` (Android 5–17; Game Launcher bu adı arar) ve `renstek-<oyun>-<sürüm>-legacy.apk` (1.1–4.4). Normal sürümde hiçbir yere "modern" yazılmaz, uygulama adı yalnızca `Sudoku`; eskisinin adı `Sudoku Legacy`.
 
 ## Sürüm numaraları
-- İlk yayın `0.1.0`. Düzeltme üçüncü haneyi artırır (`0.1.9`'dan sonra `0.1.10`), yeni özellik ikinciyi artırıp üçüncüyü sıfırlar (`0.2.0`).
+- İlk yayın `0.1.0`. Düzeltme üçüncü haneyi artırır (`0.1.9`'dan sonra `0.1.10`), yeni özellik ikinciyi artırıp üçüncüyü sıfırlar (`0.2.0`). Küçük ekleme de üçüncü haneyi artırır; ikinci hane büyük güncellemeye kalır.
 - `1.0.0`'a geçilmez, harfli numara kullanılmaz. Numara için ayrıca onay istenmez.
 
 ## Komutlar
