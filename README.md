@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://github.com/tunagirit/renstek-sudoku/releases/latest"><img src="https://img.shields.io/github/v/release/tunagirit/renstek-sudoku?label=version&color=F26B1F" alt="Latest version"></a>
-  <img src="https://img.shields.io/badge/Android_5.0_%E2%80%93_17-455a64" alt="Android 5.0 – 17">
+  <img src="https://img.shields.io/badge/Android_1.1_%E2%80%93_17-455a64" alt="Android 1.1 – 17">
   <img src="https://img.shields.io/badge/license-All%20rights%20reserved-b71c1c" alt="All rights reserved">
 </p>
 
