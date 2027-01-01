@@ -1,5 +1,9 @@
 # Değişiklik Günlüğü
 
+## [0.2.4] – 2027-01-01
+
+- Mağaza yenilendi: üstte canlı örnek, altında renk, tahta biçimi ve rakam sekmeleri; almadan önce dokunup deneyebilirsin
+
 ## [0.2.3] – 2027-01-01
 
 - Geri, geri al, ileri al, not, ipucu ve menü artık altta tek çubukta; yatık telefonda çubuk sağa geçer

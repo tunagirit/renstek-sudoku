@@ -10,6 +10,7 @@ import android.media.SoundPool;
 import android.os.Build;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
@@ -24,6 +25,16 @@ final class Modern {
     /** 8 */
     static boolean night(Resources r) {
         return (r.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /** 5 */
+    static int fingers(MotionEvent e) {
+        return e.getPointerCount();
+    }
+
+    /** 5 */
+    static float finger(MotionEvent e, int i, boolean down) {
+        return down ? e.getY(i) : e.getX(i);
     }
 
     /** 23 */

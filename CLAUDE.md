@@ -24,7 +24,8 @@ Akış: özellikler → tasarım seçimi → sesleri dinletme → oynanabilir s�
 - Puanın adı RensPoint (R yazan para, `Ui.coin`). Yalnızca oynayarak kazanılır, gerçek parayla satılmaz. Mağazada sadece görünüm: 12 vurgu rengi, 6 tahta biçimi, 12 rakam stili; ucuz olmasın (300-1500).
 - Tema: Otomatik, Açık, Koyu; koyu modun türü ayrıca Normal ya da AMOLED. Renk körü modunun türleri vardır. Gereksiz ayar eklenmez (notları silme ve aralık ayarı kaldırıldı).
 - Fontlar `fontlar.js` ile Google Fonts'tan iner: yazılar Manrope, oyun adı Space Grotesk, Sudoku rakam stilleri `sudoku/assets` içinde `r1`-`r11`. Oyuna özel font o oyunun klasöründe durur.
-- Ekranlar arası geçiş, ayarlar, dil ve alt çubuk `core/Shell.java`, kayıt `core/Store.java` içinde; yeni oyun `Shell`'den türer (oyunun düğme kimlikleri 100'den, ekran ve pencereleri 10'dan başlar). Sudoku henüz kendi kopyasını kullanır; büyük değişiklikte `Shell`'e taşınır.
+- Ekranlar arası geçiş, ayarlar, dil ve alt çubuk `core/Shell.java`, kayıt `core/Store.java` içinde; yeni oyun `Shell`'den türer (oyunun düğme kimlikleri 100'den, ekran ve pencereleri 10'dan başlar). Üç oyun da bunu kullanır.
+- Mağaza bütün oyunlarda aynıdır (kullanıcı Solitaire'inkini seçti) ve `Shell` çizer: üstte canlı örnek, altında sekmeler, satıra dokununca almadan deneme. Oyun yalnızca `sells` ile ürünleri ve fiyatları verir, `sample` örneği, `swatch` satırın küçük resmini çizer.
 - Android teması `isLightTheme=false` olan Material'dir ve `forceDarkAllowed` kapalıdır; yoksa sistemin "bütün uygulamaları karart" ayarı Açık temayı siyaha çevirir. Yayından önce bu ayar açıkken denenir.
 - Titreşim: Android 8 öncesinde süreler ayrıdır (`Feel.OLD_MS`, en kısası 20 ms); eski motorlar kısa titreşimi hissettirmez.
 - Renk körü modu (yüksek karşıtlık, desen/sembol), klavye ve trackball desteği.
@@ -72,7 +73,7 @@ Akış: özellikler → tasarım seçimi → sesleri dinletme → oynanabilir s�
 ## GitHub sayfası (tüm oyunlarda aynı)
 - Sayfa elle yazılmaz: `node kaynak/sayfa.js <oyun> <repo klasörü>` afişi, README'yi ve repo içeriğini tek şablondan üretir. Oyuna özel yalnızca `<oyun>/sayfa/sayfa.json` (ad, iki satır afiş yazısı, "Nedir" cümlesi, beş özellik satırı; İngilizce ve Türkçe) ile `CHANGELOG.md` ve `CHANGELOG.en.md` (Renstek Apps'teki Değişiklikler ekranı ikisini okur, birlikte güncellenir).
 - Beş görüntü, hep bu ad ve sırayla: `ana-ekran` (yarım kalan oyunlu ana ekran), `oyun` (açık tema, seçili hücre), `ozellik` (oyunu ayıran özellik), `koyu` (`oyun` ile aynı an, koyu tema), `tablet` (aynı oyun, yatay). Telefon 540x1200, tablet 1280x800.
-- Görüntüler İngilizce, varsayılan görünümle, saat 10:00 ve temiz durum çubuğuyla `<oyun>/gorsel.js` ile çekilir. Afişte `oyun` ve `koyu` yan yana durur.
+- Görüntüler İngilizce, varsayılan görünümle, saat 10:00 ve temiz durum çubuğuyla `<oyun>/gorsel.js` ile çekilir; Renstek Apps için `node kaynak/apps-gorsel.js <emulator> <repo klasörü>` (afişi de yazar). Afişte `oyun` ve `koyu` yan yana durur.
 - Paketler: `renstek-<oyun>-<sürüm>.apk` (Android 5–17; Game Launcher bu adı arar) ve `renstek-<oyun>-<sürüm>-legacy.apk` (1.1–4.4). Normal sürümde hiçbir yere "modern" yazılmaz, uygulama adı yalnızca `Sudoku`; eskisinin adı `Sudoku Legacy`.
 
 ## Sürüm numaraları

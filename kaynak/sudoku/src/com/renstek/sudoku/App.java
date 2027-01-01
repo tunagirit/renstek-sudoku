@@ -5,57 +5,35 @@ import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Typeface;
-import android.os.Handler;
 import android.os.SystemClock;
 import android.view.KeyEvent;
-import java.util.Calendar;
-import java.util.Locale;
 import renstek.core.Feel;
-import renstek.core.Text;
-import renstek.core.Ui;
+import renstek.core.Shell;
 
 /** Sudoku'nun bütün ekranları (B Karo tasarımı). */
-final class App extends Ui {
-    static final String VERSION = "0.2.3";
-    // Ekranlar
-    private static final int HOME = 0, TYPES = 1, GAME = 2, SETTINGS = 3, STATS = 4, SHOP = 5, HOW = 6, LANGUAGES = 7;
-    // Alttan açılan paneller
-    private static final int NONE = 0, LEVELS = 1, DAILY = 2, MENU = 3, WON = 4, LOST = 5, PICK = 6, MAKING = 7, SURE = 8, LEAVE = 9;
-    // Dokunma kimlikleri
-    private static final int GO = 1, SHEET = 2, CLOSE = 3, BACK = 4, KIND = 5, LEVEL = 6, DAY = 7, RESUME = 8, CELL = 9, DIGIT = 10,
-            TOOL = 11, RESTART = 12, FILL = 13, ROW = 14, CHOOSE = 15, ITEM = 16, HINT_NEXT = 17, AGAIN = 18, STAT = 20, SWALLOW = 21, TONGUE = 22, DISCARD = 23, LEFT_GAME = 24;
+final class App extends Shell {
+    static final String VERSION = "0.2.4";
+    private static final int TYPES = 10;
+    private static final int LEVELS = 10, DAILY = 11, LOST = 12, MAKING = 13;
+    private static final int KIND = 100, LEVEL = 101, DAY = 102, RESUME = 103, CELL = 104, DIGIT = 105, TOOL = 106, RESTART = 107, FILL = 108, HINT_NEXT = 109, AGAIN = 110, STAT = 111;
     private static final int UNDO = 0, REDO = 1, NOTE = 2, HINT = 3, ERASE = 4;
     private static final String[] SLOT = {"oyun.txt", "gunluk0.txt", "gunluk1.txt"};
-    private static final int MODE = 0, DARK = 1, LANG = 2, SOUND = 3, HAPTIC = 4, TIMER = 5, BLIND = 6;
+    private static final int TIMER = 5, BLIND = 6;
     private static final String[] SETTING = {"mode", "dark", "language", "sound", "haptic", "timer", "blind"};
-    private static final int[] SETTING_DEFAULT = {0, 0, 0, 1, 1, 1, 0}, GROUP = {3, 2, 2};
-    /** Listeden seçilen ayarların seçenek sayısı; 0 açma/kapama. */
-    private static final int[] OPTIONS = {3, 2, -1, 0, 0, 0, 5};
     private static final int[] REWARD = {10, 20, 35, 50, 80};
     // Mağaza: vurgu rengi, tahta biçimi, rakam stili
+    private static final int COLOR = 0, SHAPE = 1, DIGITS = 2;
     private static final String[] GOODS = {"accent", "shape", "digits"};
     private static final int[][] PRICE = {{0, 300, 300, 400, 400, 500, 500, 600, 600, 800, 1000, 1500}, {0, 500, 500, 800, 1000, 1500},
             {0, 300, 400, 400, 500, 600, 600, 700, 800, 1000, 1200, 1500}};
-    private static final int[] ACCENT = {ORANGE, 0xFF2E8FD0, 0xFF3C9A5F, 0xFF8D6BD6, 0xFFE0607E, 0xFFD23B3B, 0xFF14A3A0, 0xFF7FB53C, 0xFFF08BB4, 0xFF4458C7, 0xFFA8714A, 0xFFE3AE27};
     // Renk körü modları: vurgu ve hata rengi, açık ve koyu zeminde. Kırmızı-yeşil ayrımına hiç güvenilmez
     private static final int[][] SAFE = {null, {0xFF0072B2, 0xFF8A5A00, 0xFFF0B429}, {0xFF0072B2, 0xFFA34700, 0xFFFF9A3D}, {0xFF009E8E, 0xFFC4162A, 0xFFFF8C96}, {0xFF7A7A82, 0xFF000000, 0xFFFFFFFF}};
     private static final int TILE = 0, SQUARE = 1, ROUND = 2, CIRCLE = 3, LEAF = 4, LINES = 5;
     private static final int BADGES = 10;
 
-    private final Store store;
-    private final Feel feel;
-    private boolean ticked;
-    private Text text;
-    private boolean auto;
-    private String locale;
-    private final Handler handler = new Handler();
-    private final Path back = path("M 15 5 L 8 12 L 15 19"), cross = path("M 6 6 L 18 18 M 18 6 L 6 18"), gear = path("M 4 7 L 13 7 M 19 7 L 20 7 M 4 17 L 5 17 M 11 17 L 20 17 O 16 7 3 O 8 17 3"),
-            bars = path("M 5 20 L 5 13 M 12 20 L 12 4 M 19 20 L 19 9"), bag = path("M 5 9 L 19 9 L 18 20 L 6 20 Z M 9 9 L 9 7 C 9 3 15 3 15 7 L 15 9"),
-            help = path("M 8.5 9 C 8.5 4.3 15.5 4.3 15.5 9 C 15.5 11.5 12 11.5 12 14 M 12 18.4 L 12 18.6"),
-            undo = path("M 9 6 L 4 11 L 9 16 M 4 11 L 14 11 C 21 11 21 21 14 21 L 11 21"), redo = path("M 15 6 L 20 11 L 15 16 M 20 11 L 10 11 C 3 11 3 21 10 21 L 13 21"),
-            del = path("M 9 6 L 20 6 L 20 18 L 9 18 L 3 12 Z M 12 10 L 16 14 M 16 10 L 12 14"), pen = path("M 4 20 L 5 15 L 16 4 L 20 8 L 9 19 Z"),
-            bulb = path("M 9 17 C 3 13.500 6 5 12 5 C 18 5 21 13.500 15 17 Z M 10 21 L 14 21"), dots = path("M 12 4.800 L 12 5.200 O 12 5 0.600 M 12 11.800 L 12 12.200 O 12 12 0.600 M 12 18.800 L 12 19.200 O 12 19 0.600"),
-            check = path("M 5 13 L 10 18 L 19 6");
+    private final Path del = path("M 9 6 L 20 6 L 20 18 L 9 18 L 3 12 Z M 12 10 L 16 14 M 16 10 L 12 14"), pen = path("M 4 20 L 5 15 L 16 4 L 20 8 L 9 19 Z"),
+            form = path("M 4 4 L 10 4 L 10 10 L 4 10 Z M 14 4 L 20 4 L 20 10 L 14 10 Z M 4 14 L 10 14 L 10 20 L 4 20 Z M 14 14 L 20 14 L 20 20 L 14 20 Z"),
+            five = path("M 16.500 4 L 9 4 L 8 11.500 C 11 9 17.500 9.500 17.500 15 C 17.500 21.500 9 21.500 7 18");
     private final Path[] kindIcon = {path("M 3 3 L 21 3 L 21 21 L 3 21 Z M 9 3 L 9 21 M 15 3 L 15 21 M 3 9 L 21 9 M 3 15 L 21 15"),
             path("M 3 3 L 21 3 L 21 21 L 3 21 Z M 7 7 L 12 7 L 12 12 L 7 12 Z M 16 7 L 17.500 7 L 17.500 17.500 L 7 17.500 L 7 16 L 16 16 Z"),
             path("M 3 3 L 21 3 L 21 21 L 3 21 Z M 3 3 L 21 21 M 21 3 L 3 21"), path("M 6 6 L 18 6 L 18 18 L 6 18 Z M 12 6 L 12 18 M 6 12 L 18 12"),
@@ -64,12 +42,7 @@ final class App extends Ui {
             path("M 3 3 L 21 3 L 21 21 L 3 21 Z M 10 3 L 10 8 L 7 8 L 7 14 L 13 14 L 13 21 M 13 14 L 16 14 L 16 9 L 21 9"),
             path("M 3 3 L 21 3 L 21 21 L 3 21 Z M 7 7 L 10.500 7 L 10.500 10.500 L 7 10.500 Z M 13.500 7 L 17 7 L 17 10.500 L 13.500 10.500 Z M 7 13.500 L 10.500 13.500 L 10.500 17 L 7 17 Z M 13.500 13.500 L 17 13.500 L 17 17 L 13.500 17 Z")};
 
-    private int screen = HOME, from = HOME, sheet = NONE, pick, statKind;
-    private float enter = 1, slide = 1;
-    /** Çubuk yatık telefonda sağda durur. */
-    private boolean side;
-    private int strip;
-    private int making;
+    private int statKind, making;
 
     private final Game[] slots = new Game[3];
     private int slot;
@@ -77,8 +50,7 @@ final class App extends Ui {
     private int kind, sel = -1;
     /** Hücre seçili değilken tuşundan seçilip tahtada vurgulanan sayı; yoksa 0. */
     private int mark;
-    private boolean noteMode, focus, dirty;
-    private long clock;
+    private boolean noteMode, dirty;
     private float[] pop = new float[144], glow = new float[144];
     private Logic.Step[] hint;
     private int hintAt, hintCell = -1, hintDigit;
@@ -87,11 +59,7 @@ final class App extends Ui {
     private int wonCoins, wonBadges;
     private boolean wonBest;
 
-    // Ayarlar
-    private final int[] set = new int[SETTING.length];
-    private final int[] worn = new int[3], owned = new int[3];
-    private int accent, onAccent, mine, hi, same, err, errBack;
-    private boolean light, wasNight;
+    private int hi, same, err, errBack;
     private final Typeface[] faces = new Typeface[12];
     private Typeface digitFace;
 
@@ -100,14 +68,6 @@ final class App extends Ui {
     private final Path cages = new Path();
     private String cageKey = "";
 
-    private final Runnable tick = new Runnable() {
-        public void run() {
-            if (!running()) return;
-            sync();
-            invalidate();
-            handler.postDelayed(this, 1000 - game.time % 1000 + 5);
-        }
-    };
     private final Runnable saver = new Runnable() {
         public void run() {
             if (!dirty || game == null) return;
@@ -117,72 +77,39 @@ final class App extends Ui {
     };
 
     App(Activity a) {
-        super(a);
-        store = new Store(a);
-        still = BACK;
-        mute = SWALLOW;
-        speak();
-        feel = new Feel(a, new int[] {R.raw.dugme, R.raw.rakam, R.raw.not, R.raw.hata, R.raw.tamam, R.raw.bitti});
-        for (int i = 0; i < set.length; i++) set[i] = store.num(SETTING[i], SETTING_DEFAULT[i]);
-        for (int i = 0; i < 3; i++) {
-            worn[i] = store.num(GOODS[i], 0);
-            owned[i] = store.num(GOODS[i] + "Own", 1);
-            slots[i] = Game.load(store.load(SLOT[i]));
-        }
+        super(a, "sudoku", VERSION, new int[] {R.raw.dugme, R.raw.rakam, R.raw.not, R.raw.hata, R.raw.tamam, R.raw.bitti}, SETTING,
+                new int[] {0, 0, 0, 1, 1, 1, 0}, new int[] {3, 2, -1, 0, 0, 0, 5}, new int[] {3, 2, 2});
+        sells(GOODS, PRICE, new Path[] {drop, form, five});
+        for (int i = 0; i < 3; i++) slots[i] = Game.load(store.load(SLOT[i]));
         kind = store.num("kind", 0);
         slot = store.num("slot", 0);
         statKind = kind;
         style();
     }
 
-    private String t(String k) {
-        return text.get(k);
-    }
-
-    /** Seçilen dili, seçilmemişse telefonunkini yükler. */
-    private void speak() {
-        locale = Locale.getDefault().toString();
-        int i = Text.find(store.text("lang"));
-        auto = i < 0;
-        if (auto) i = Text.system();
-        if (!readable(i)) i = Text.find("en");
-        if (text == null || text.lang != i) text = new Text(activity, i);
-        language(i);
-    }
-
     private String badge(int i) {
-        return i > 0 && i < 4 ? text.get("badgeN", i == 1 ? "10" : i == 2 ? "50" : "100", "") : t("badge" + i);
+        return i > 0 && i < 4 ? t("badgeN", i == 1 ? "10" : i == 2 ? "50" : "100", "") : t("badge" + i);
     }
 
     private String rule(int k) {
-        return k == Grid.CLASSIC ? text.get("ruleN", "1-9", "3x3") : k == Grid.MINI4 ? text.get("ruleN", "1-4", "2x2") : k == Grid.MINI6 ? text.get("ruleN", "1-6", "3x2")
-                : k == Grid.BIG ? text.get("ruleN", "1-12", "4x3") : t("rule" + k);
+        return k == Grid.CLASSIC ? t("ruleN", "1-9", "3x3") : k == Grid.MINI4 ? t("ruleN", "1-4", "2x2") : k == Grid.MINI6 ? t("ruleN", "1-6", "3x2")
+                : k == Grid.BIG ? t("ruleN", "1-12", "4x3") : t("rule" + k);
     }
 
     // --- görünüm ayarı ---
 
-    private void style() {
-        wasNight = night();
-        light = set[MODE] == 1 || set[MODE] == 0 && !wasNight;
-        int th = light ? 0 : 1 + set[DARK];
+    protected void style() {
+        super.style();
         int[] safe = SAFE[set[BLIND]];
-        accent = safe != null ? safe[0] : ACCENT[worn[0]];
-        onAccent = lum(accent) > 115 ? ON_ORANGE : 0xFFFFFFFF;
-        int back = th == 0 ? 0xFFECECEF : th == 1 ? 0xFF1B1C20 : 0xFF000000, tileC = th == 0 ? 0xFFFFFFFF : th == 1 ? 0xFF2B2C33 : 0xFF17171A;
-        mine = light ? mix(accent, 0xFF000000, .32f) : mix(accent, 0xFFFFFFFF, .3f);
-        hi = mix(tileC, accent, light ? .15f : .14f);
-        same = mix(tileC, accent, light ? .4f : .38f);
+        hi = mix(tile, accent, light ? .15f : .14f);
+        same = mix(tile, accent, light ? .4f : .38f);
         err = light ? 0xFFC4162A : 0xFFFF8C96;
         errBack = light ? 0xFFFBD5D9 : 0xFF55242C;
         if (safe != null) {
             err = safe[light ? 1 : 2];
-            errBack = mix(tileC, err, light ? .22f : .3f);
+            errBack = mix(tile, err, light ? .22f : .3f);
         }
-        digitFace = face(worn[2]);
-        feel.sound = set[SOUND] == 1;
-        feel.haptic = set[HAPTIC] == 1;
-        strip = th == 0 ? 0xFFDFE0E5 : th == 1 ? 0xFF26272D : 0xFF131316;
-        colors(back, tileC, light ? 0xFF1B1B1D : 0xFFF1F1F3, light ? 0xFF66666D : 0xFFA3A3AD, light ? 0xFFD3D3D9 : 0xFF3B3C44, light);
+        digitFace = face(worn[DIGITS]);
     }
 
     /** Rakam stilleri; ilk kullanıldığında yüklenir. */
@@ -192,57 +119,23 @@ final class App extends Ui {
         return faces[i];
     }
 
-    void configured() {
-        if (!locale.equals(Locale.getDefault().toString())) speak();
-        if (night() != wasNight) style();
-        invalidate();
-    }
-
-    private static int lum(int c) {
-        return ((c >> 16 & 255) * 3 + (c >> 8 & 255) * 6 + (c & 255)) / 10;
-    }
-
-    // --- akış ---
-
-    private void show(int s) {
-        if (s == GAME || screen == GAME) sync();
-        from = screen;
-        screen = s;
-        sheet = NONE;
-        enter = 0;
+    protected void shown() {
         hint = null;
         hintCell = -1;
-        focusId = -1;
-        resetScroll();
-        restartClock();
     }
 
-    private void open(int s) {
-        sync();
-        sheet = s;
-        slide = 0;
-        focusId = -1;
-        restartClock();
-    }
-
-    private void closeSheet() {
+    protected void closeSheet() {
         if (sheet == MAKING) making++;
-        if (sheet == WON || sheet == LOST) {
-            show(HOME);
-            return;
-        }
-        sheet = NONE;
-        focusId = -1;
-        restartClock();
+        if (sheet == LOST) show(HOME);
+        else super.closeSheet();
     }
 
-    private void leave() {
-        save();
-        show(HOME);
+    protected boolean modal() {
+        return sheet == MAKING;
     }
 
     /** Oyunu kaydıyla birlikte siler. */
-    private void discard() {
+    protected void discard() {
         handler.removeCallbacks(saver);
         dirty = false;
         store.save(SLOT[slot], "");
@@ -251,48 +144,23 @@ final class App extends Ui {
         show(HOME);
     }
 
-    private boolean goBack() {
-        if (sheet != NONE) closeSheet();
-        else if (hintCell >= 0) endHint();
-        else if (screen == HOME) return false;
-        else if (screen == GAME) leave();
-        else if (screen == LANGUAGES) show(SETTINGS);
-        else show(from == GAME && game != null && screen == HOW ? GAME : HOME);
+    protected boolean undoStep() {
+        if (hintCell < 0) return false;
+        endHint();
         return true;
     }
 
-    private boolean running() {
-        return focus && screen == GAME && sheet == NONE && game != null && !game.done && !game.lost;
+    protected boolean ticking() {
+        return game != null && !game.done && !game.lost;
     }
 
-    /** Geçen süreyi oyuna ekler. */
-    private void sync() {
-        long now = SystemClock.uptimeMillis();
-        if (clock != 0 && game != null && !game.done) game.time += now - clock;
-        clock = clock == 0 ? 0 : now;
+    protected int time() {
+        return (int) game.time;
     }
 
-    private void restartClock() {
-        handler.removeCallbacks(tick);
-        invalidate();
-        clock = running() ? SystemClock.uptimeMillis() : 0;
-        if (clock != 0) handler.postDelayed(tick, 1000 - game.time % 1000 + 5);
-    }
-
-    void focused(boolean has) {
-        sync();
-        focus = has;
-        restartClock();
-        invalidate();
-    }
-
-    void pause() {
-        feel.rest();
-        sync();
-        focus = false;
-        restartClock();
-        dirty |= game != null;
-        save();
+    protected void passed(long ms) {
+        game.time += ms;
+        dirty = true;
     }
 
     private void changed() {
@@ -301,17 +169,11 @@ final class App extends Ui {
         handler.postDelayed(saver, 250);
     }
 
-    private void save() {
+    protected void save() {
         handler.removeCallbacks(saver);
         if (!dirty || game == null) return;
         dirty = false;
         store.save(SLOT[slot], game.save());
-    }
-
-    private static String today(int back) {
-        Calendar c = Calendar.getInstance();
-        c.add(Calendar.DATE, -back);
-        return String.valueOf(c.get(Calendar.YEAR) * 10000 + (c.get(Calendar.MONTH) + 1) * 100 + c.get(Calendar.DAY_OF_MONTH));
     }
 
     /** Sürdürülecek oyun: önce son oynanan. */
@@ -336,7 +198,7 @@ final class App extends Ui {
         pop = new float[g.grid.cells];
         glow = new float[g.grid.cells];
         cageKey = "";
-        clock = 0;
+        stopClock();
         changed();
         show(GAME);
     }
@@ -535,41 +397,26 @@ final class App extends Ui {
 
     private String hintText() {
         if (hintWrong) return t("hWrong");
-        if (hint == null) return text.get("hNone", "" + hintDigit, "");
+        if (hint == null) return t("hNone", "" + hintDigit, "");
         Logic.Step s = hint[hintAt];
         StringBuffer d = new StringBuffer();
         if (s.cell >= 0) d.append(s.digit);
         else for (int i = 0; i < game.grid.n; i++) if ((s.digits >> i & 1) != 0) d.append(d.length() > 0 ? ", " : "").append(i + 1);
         String u = "";
-        if (s.unitType >= 0) u = text.get(s.unitType == Grid.BOX && game.grid.kind == Grid.JIGSAW ? "unit6" : "unit" + s.unitType, "" + s.unitNo, "");
+        if (s.unitType >= 0) u = t(s.unitType == Grid.BOX && game.grid.kind == Grid.JIGSAW ? "unit6" : "unit" + s.unitType, "" + s.unitNo, "");
         // Gizli ikili ve üçlüde sayılar değil kaç tane oldukları yazılır; çıplak ikili ve üçlü aynı metni kullanır
-        if (s.tech == 6 || s.tech == 8) return text.get("h6", s.tech == 6 ? "2" : "3", u);
-        return text.get("h" + (s.tech == 5 ? 4 : s.tech), d.toString(), u);
+        if (s.tech == 6 || s.tech == 8) return t("h6", s.tech == 6 ? "2" : "3", u);
+        return t("h" + (s.tech == 5 ? 4 : s.tech), d.toString(), u);
     }
 
     // --- dokunma ---
 
-    /** Kaymayan ekranlarda düğme sesi parmak kalkınca değil değince gelir. */
-    protected void touched(int id, boolean release) {
-        feel.wake();
-        ticked = release && id != SWALLOW && id != HINT_NEXT;
-        if (ticked) feel.play(Feel.TICK);
+    protected boolean silent(int id) {
+        return super.silent(id) || id == CELL || id == DIGIT || id == TOOL || id == HINT_NEXT;
     }
 
-    protected void click(int id, int a) {
-        if (id == SWALLOW) return;
-        boolean heard = ticked;
-        ticked = false;
-        if (!heard && id != CELL && id != DIGIT && id != TOOL && id != HINT_NEXT) feel.play(Feel.TICK);
+    protected void action(int id, int a) {
         switch (id) {
-            case GO:
-                if (screen == GAME) save();
-                show(a);
-                break;
-            case SHEET: open(a); break;
-            case CLOSE: closeSheet(); break;
-            case BACK: goBack(); break;
-            case LEFT_GAME: leave(); break;
             case KIND:
                 kind = a;
                 store.put("kind", a);
@@ -605,7 +452,6 @@ final class App extends Ui {
                 changed();
                 closeAfterRestart();
                 break;
-            case DISCARD: discard(); break;
             case FILL:
                 closeSheet();
                 if (game.fillNotes()) changed();
@@ -614,51 +460,14 @@ final class App extends Ui {
                 show(HOME);
                 open(LEVELS);
                 break;
-            case ROW:
-                if (a == LANG) languages();
-                else if (OPTIONS[a] != 0) {
-                    pick = a;
-                    open(PICK);
-                } else if (a != HAPTIC || feel.canVibrate) {
-                    set[a] ^= 1;
-                    store.put(SETTING[a], set[a]);
-                    style();
-                }
-                break;
-            case CHOOSE:
-                set[pick] = a;
-                store.put(SETTING[pick], a);
-                closeSheet();
-                style();
-                break;
-            case TONGUE:
-                store.text("lang", a < 0 ? "" : Text.LANGS[a][0]);
-                speak();
-                show(SETTINGS);
-                break;
-            case ITEM: buy(a >> 8, a & 255); break;
             case STAT: statKind = a; break;
         }
-        invalidate();
     }
 
     private void closeAfterRestart() {
         sheet = NONE;
-        clock = 0;
+        stopClock();
         restartClock();
-    }
-
-    private void buy(int g, int i) {
-        if ((owned[g] >> i & 1) == 0) {
-            int coins = store.num("coins", 0);
-            if (coins < PRICE[g][i]) return;
-            store.put("coins", coins - PRICE[g][i]);
-            owned[g] |= 1 << i;
-            store.put(GOODS[g] + "Own", owned[g]);
-        }
-        worn[g] = i;
-        store.put(GOODS[g], i);
-        style();
     }
 
     protected boolean key(int code, KeyEvent e) {
@@ -704,138 +513,26 @@ final class App extends Ui {
 
     // --- çizim: ortak parçalar ---
 
-    protected void draw() {
-        enter = run(enter, .2f);
-        if (sheet != NONE || hintCell >= 0) slide = run(slide, .22f);
-        float right = x1, bottom = y1;
-        side = x1 - x0 > (y1 - y0) * 1.05f && y1 - y0 < 480 * dp;
-        if (side) x1 -= 58 * dp;
-        else y1 -= 54 * dp;
-        canvas.save();
-        if (enter < 1) canvas.translate((1 - ease(enter)) * 28 * dp * (screen == HOME != rtl ? -1 : 1), 0);
-        if (screen != GAME) mirror((x0 + x1) / 2);
-        switch (screen) {
-            case HOME: home(); break;
-            case TYPES: types(); break;
-            case GAME: play(); break;
-            case SETTINGS: settings(); break;
-            case STATS: stats(); break;
-            case SHOP: shop(); break;
-            case LANGUAGES: tongues(); break;
-            default: how();
-        }
-        unmirror();
-        canvas.restore();
-        toolbar(right, bottom);
-        x1 = right;
-        y1 = bottom;
-        if (sheet != NONE) sheet();
-        unmirror();
+    protected void drawScreen(int s) {
+        if (s == HOME) home();
+        else if (s == TYPES) types();
+        else if (s == GAME) play();
+        else if (s == STATS) stats();
+        else how();
     }
 
-    /** Gezinme çubuğu: altta, yatık telefonda sağda. Geri bir uçta, menü öteki uçta, işler arada. */
-    private void toolbar(float right, float bottom) {
-        float w = getWidth(), h = getHeight();
-        paint.setColor(strip);
-        if (side) {
-            canvas.drawRect(x1, 0, w, h, paint);
-            hit(x1, 0, w, h, SWALLOW, 0, true);
-        } else {
-            canvas.drawRect(0, y1, w, h, paint);
-            hit(0, y1, w, h, SWALLOW, 0, true);
-        }
-        if (screen == HOME) {
-            boolean wide = !side && right - x0 > (y1 - y0) * 1.05f;
-            float half = Math.min(420 * dp, (wide ? (right - x0) / 2 : right - x0) - 40 * dp) / 2, c = wide ? x0 + (right - x0) * .75f : (x0 + right) / 2;
-            float step = side ? Math.min(60 * dp, (bottom - y0 - 30 * dp) / 4) : Math.min(56 * dp, half / 2.6f);
-            Path[] ic = {help, bars, bag, gear};
-            int[] go = {HOW, STATS, SHOP, SETTINGS};
-            for (int i = 0; i < 4; i++) {
-                float x = c + half - 12 * dp - (3 - i) * step;
-                if (side) item(ic[i], (x1 + right) / 2, y0 + step * (i + .5f), step, true, false, GO, go[i]);
-                else item(ic[i], rtl ? x0 + right - x : x, (y1 + bottom) / 2, step, true, false, GO, go[i]);
-            }
-            float v = wide ? x0 + 20 * dp : c - half;
-            if (side) text("v" + VERSION, (x1 + right) / 2, bottom - 16 * dp, 13 * dp, muted, CENTER, normal, 52 * dp);
-            else text("v" + VERSION, rtl ? x0 + right - v : v, (y1 + bottom) / 2, 13 * dp, muted, rtl ? RIGHT : LEFT, normal, 0);
-            return;
-        }
-        float most = Math.min(right - x0, (screen == GAME ? 560 : 544) * dp), edge = (x0 + right - most) / 2, step = Math.min(side ? 60 * dp : 64 * dp, (side ? bottom - y0 : most) / 6);
-        int n = screen == GAME ? 6 : 1;
-        for (int i = 0; i < n; i++) {
-            float k = (side ? bottom - y0 - step : most - step) / 5 * i + step / 2;
-            // Sağdan sola dillerde yalnızca geri ile menü yer değiştirir; araçların sırası aynı kalır
-            if (!side && rtl && (i == 0 || i == 5)) k = most - k;
-            float x = side ? (x1 + right) / 2 : edge + k, y = side ? bottom - k : (y1 + bottom) / 2;
-            if (i == 0) {
-                mirror(x);
-                // Oyunda geri yerine çarpı durur ve çıkmadan önce sorar
-                if (screen == GAME) item(cross, x, y, step, true, false, SHEET, LEAVE);
-                else item(back, x, y, step, true, false, BACK, 0);
-                unmirror();
-            } else if (i == 5) item(dots, x, y, step, true, false, SHEET, MENU);
-            else item(i == 1 ? undo : i == 2 ? redo : i == 3 ? pen : bulb, x, y, step, i > 2 || (i == 1 ? game.canUndo() : game.canRedo()), i == 3 && noteMode, TOOL, i - 1);
-        }
-    }
-
-    private void item(Path p, float x, float y, float room, boolean on, boolean lit, int id, int arg) {
-        float a = side ? 29 * dp : room / 2, b = side ? room / 2 : 27 * dp;
-        int c = !on ? mix(strip, muted, .5f) : lit || pressed(id, arg) ? mine : ink;
-        arrow(p, x, y, 26 * dp, c);
-        if (lit) box(x - 18 * dp, y + 20 * dp, x + 18 * dp, y + 23 * dp, 1.5f * dp, c);
-        if (on) hit(x - a, y - b, x + a, y + b, id, arg, id == TOOL);
+    protected void tools() {
+        if (game == null) return;
+        slot(1, 6, undo, game.canUndo(), false, TOOL, UNDO);
+        slot(2, 6, redo, game.canRedo(), false, TOOL, REDO);
+        slot(3, 6, pen, true, noteMode, TOOL, NOTE);
+        slot(4, 6, bulb, true, false, TOOL, HINT);
+        slot(5, 6, dots, true, false, SHEET, MENU);
     }
 
     private float r(float v) {
         int s = worn[1];
         return s == SQUARE || s == LINES ? 3 * dp : s == ROUND || s == CIRCLE ? v * 1.5f : v;
-    }
-
-    private void button(float l, float t, float rr, float b, String s, String side, int id, int arg, boolean main) {
-        // Silme düğmesi her temada kırmızıdır
-        boolean danger = id == DISCARD || id == SHEET && arg == SURE;
-        int c = danger ? 0xFFD3303A : main ? accent : tile;
-        if (pressed(id, arg)) c = mix(c, ink, .12f);
-        box(l, t, rr, b, 16 * dp, c);
-        int fg = danger ? 0xFFFFFFFF : main ? onAccent : ink;
-        float y = (t + b) / 2;
-        if (side == null) text(s, (l + rr) / 2, y, (main ? 21 : 19) * dp, fg, CENTER, main ? bold : normal, rr - l - 24 * dp);
-        else {
-            float w = side.length() == 0 ? 0 : text(side, rr - 20 * dp, y, 15 * dp, main ? onAccent : muted, RIGHT, normal, (rr - l) * .45f);
-            text(s, l + 20 * dp, y, 19 * dp, fg, LEFT, normal, rr - l - w - 52 * dp);
-        }
-        hit(l, t, rr, b, id, arg, false);
-    }
-
-    /** Ortalanmış içerik sütunu: sol kenar. */
-    private float column(float most) {
-        return Math.max(x0 + 20 * dp, (x0 + x1 - most * dp) / 2);
-    }
-
-    /** Kaydırılan sayfa başlar; içeriğin ilk y değerini döndürür. */
-    private float page() {
-        canvas.save();
-        canvas.clipRect(-getWidth(), y0 + 60 * dp, 2 * getWidth(), getHeight());
-        return y0 + 64 * dp - scroll;
-    }
-
-    private void endPage(float bottom, String name) {
-        canvas.restore();
-        scrollMax = Math.max(0, bottom + scroll - y1 + 16 * dp);
-        paint.setColor(bg);
-        canvas.drawRect(-getWidth(), 0, 2 * getWidth(), y0 + 60 * dp, paint);
-        hit(-getWidth(), 0, 2 * getWidth(), y0 + 60 * dp, SWALLOW, 0, true);
-        text(name, column(520) + 4 * dp, y0 + 32 * dp, 22 * dp, ink, LEFT, bold, x1 - x0 - 48 * dp);
-    }
-
-    private static String clock(long ms) {
-        long s = ms / 1000;
-        String m = two(s / 60 % 60) + ":" + two(s % 60);
-        return s >= 3600 ? s / 3600 + ":" + m : m;
-    }
-
-    private static String two(long v) {
-        return v < 10 ? "0" + v : "" + v;
     }
 
     private String kindName(int k) {
@@ -874,7 +571,7 @@ final class App extends Ui {
     }
 
     private void types() {
-        float l = column(520), rr = x0 + x1 - l, y = page();
+        float l = column(520), rr = x0 + x1 - l, y = page(60 * dp);
         for (int k = 0; k < Grid.KINDS; k++) {
             float b = y + 72 * dp;
             box(l, y, rr, b, 16 * dp, pressed(KIND, k) ? mix(tile, ink, .1f) : tile);
@@ -891,6 +588,8 @@ final class App extends Ui {
     // --- oyun ekranı ---
 
     private void play() {
+        if (game == null) return;
+        if (hintCell >= 0 && sheet == NONE) slide = run(slide, .22f);
         float w = x1 - x0, h = y1 - y0;
         Grid g = game.grid;
         int cols = g.n == 9 && h < 430 * dp && w < h * 1.3f ? 10 : g.n == 9 || g.n == 4 ? 5 : 7, rows = (g.n + cols) / cols;
@@ -922,11 +621,11 @@ final class App extends Ui {
         String s = "";
         if (g.cageOf != null && sel >= 0) {
             int c = g.cageOf[sel];
-            s = text.get("cage", "" + g.sums[c], "" + game.cageLeft(c));
+            s = t("cage", "" + g.sums[c], "" + game.cageLeft(c));
         }
         // Tahta dolup çözülmediyse kaç yanlış olduğu yazılır, yerleri gösterilmez
         int bad = game.limited() ? 0 : game.wrongWhenFull();
-        String miss = game.limited() ? text.get("mistakes", game.mistakes + "/3", "") : bad > 0 ? text.get("mistakes", "" + bad, "") : "";
+        String miss = game.limited() ? t("mistakes", game.mistakes + "/3", "") : bad > 0 ? t("mistakes", "" + bad, "") : "";
         if (miss.length() > 0) s = s.length() > 0 ? s + " · " + miss : miss;
         text(s, il + 2 * dp, iy, 15 * dp, muted, LEFT, normal, (ir - il) - 64 * dp);
         if (set[TIMER] == 1) {
@@ -1210,24 +909,24 @@ final class App extends Ui {
 
     // --- paneller ---
 
-    private void sheet() {
-        paint.setColor((int) (120 * ease(slide)) << 24);
-        canvas.drawRect(0, 0, getWidth(), getHeight(), paint);
-        clearHits();
-        mirror((x0 + x1) / 2);
-        boolean modal = sheet == MAKING;
-        hit(-getWidth(), 0, 2 * getWidth(), getHeight(), modal ? SWALLOW : CLOSE, 0, modal);
-        float w = Math.min(x1 - x0, 480 * dp), l = x0 + (x1 - x0 - w) / 2, r = l + w, pad = 20 * dp;
-        int rows = sheet == LEVELS ? Grid.levels(kind) + 1 : sheet == DAILY ? 2 : sheet == MENU ? 4 : sheet == WON || sheet == SURE || sheet == LEAVE ? 2 : sheet == LOST ? 2 : sheet == PICK ? OPTIONS[pick] : 0;
-        float extra = sheet == WON ? (150 + 26 * Grid.bits(wonBadges)) * dp : sheet == LOST ? 52 * dp : sheet == MAKING ? 150 * dp : sheet == LEVELS ? 0 : 44 * dp;
-        float full = y1 - y0 - 20 * dp, bh = Math.min(58 * dp, (full - extra - pad * 2) / Math.max(1, rows) - 10 * dp), step = bh + 10 * dp;
-        float h = pad * 2 + extra + rows * step - (rows > 0 ? 10 * dp : 0), y = y1 - h + (1 - ease(slide)) * h * .6f;
-        box(l, y, r, getHeight() + 40 * dp, 24 * dp, bg);
-        hit(l, y, r, getHeight(), SWALLOW, 0, true);
-        l += pad;
-        r -= pad;
-        y += pad;
-        float c = (l + r) / 2;
+    protected float sheetHeight(float full) {
+        if (sheet == MAKING) return 140 * dp;
+        float extra = extra();
+        return extra + rows(lines(), full - extra);
+    }
+
+    private int lines() {
+        return sheet == LEVELS ? Grid.levels(kind) + 1 : sheet == MENU ? 4 : 2;
+    }
+
+    /** Düğmelerin üstündeki yer. */
+    private float extra() {
+        return (sheet == WON ? 150 + 26 * Grid.bits(wonBadges) : sheet == LOST ? 52 : sheet == LEVELS ? 0 : 44) * dp;
+    }
+
+    protected void drawSheet(float l, float y, float r, float h) {
+        int rows = lines();
+        float extra = extra(), bh = row(rows, y1 - y0 - 60 * dp - extra), step = bh + 10 * dp, c = (l + r) / 2;
         if (sheet == LEVELS) {
             String name = kindName(kind) + (kind == 0 ? " 9x9" : "");
             button(l, y, r, y + bh, name, t("change"), GO, TYPES, false);
@@ -1247,17 +946,11 @@ final class App extends Ui {
         }
         if (sheet == WON) {
             text(t("won"), c, y + 20 * dp, 30 * dp, ink, CENTER, bold, r - l);
-            String[] a = {t("time"), t(wonBest ? "newBest" : "best"), t("coins")};
-            String[] v = {clock(game.time), clock(store.num("b" + game.grid.kind + game.level, 0)), "+" + wonCoins};
-            for (int i = 0; i < 3; i++) {
-                float m = l + (r - l) * (i * 2 + 1) / 6;
-                float shift = i == 2 ? 13 * dp : 0, tw = text(v[i], m + shift, y + 74 * dp, 25 * dp, i == 1 && wonBest ? mine : ink, CENTER, bold, (r - l) / 3 - 34 * dp);
-                if (i == 2) coin(m + shift - tw / 2 - 15 * dp, y + 74 * dp, 24 * dp, ORANGE, ON_ORANGE);
-                label(a[i], m, y + 102 * dp, 14 * dp, (r - l) / 3 - 8 * dp);
-            }
+            figures(new String[] {clock(game.time), clock(store.num("b" + game.grid.kind + game.level, 0)), "+" + wonCoins}, new String[] {t("time"), t(wonBest ? "newBest" : "best"), t("coins")},
+                    2, wonBest ? 1 : -1, l, y + 74 * dp, r);
             float yy = y + 134 * dp;
             for (int i = 0; i < BADGES; i++) if ((wonBadges >> i & 1) != 0) {
-                text(text.get("badgeWon", badge(i), ""), c, yy, 16 * dp, mine, CENTER, normal, r - l);
+                text(t("badgeWon", badge(i), ""), c, yy, 16 * dp, mine, CENTER, normal, r - l);
                 yy += 26 * dp;
             }
             y += extra;
@@ -1272,7 +965,7 @@ final class App extends Ui {
             button(l, y + step, r, y + step + bh, t("home"), null, GO, HOME, false);
             return;
         }
-        text(t(sheet == DAILY ? "daily" : sheet == MENU ? "menu" : sheet == SURE ? "sure" : sheet == LEAVE ? "leave" : SETTING[pick]), l + 4 * dp, y + 14 * dp, 20 * dp, ink, LEFT, bold, r - l);
+        heading(t(sheet == DAILY ? "daily" : "menu"), l, y, r);
         y += extra;
         if (sheet == DAILY) {
             for (int i = 0; i < 2; i++) {
@@ -1282,114 +975,18 @@ final class App extends Ui {
                 button(l, y + step * i, r, y + step * i + bh, kindName(i), !now ? t("level1") : clock(g.time), over ? SWALLOW : DAY, i, false);
                 if (over) icon(check, (l + r) / 2, y + step * i + bh / 2, 24 * dp, mine);
             }
-        } else if (sheet == MENU) {
+        } else {
             button(l, y, r, y + bh, t("fill"), "", FILL, 0, false);
             button(l, y + step, r, y + step + bh, t("restart"), "", RESTART, 0, false);
             button(l, y + step * 2, r, y + step * 2 + bh, t("how"), "", GO, HOW, false);
             button(l, y + step * 3, r, y + step * 3 + bh, t("delete"), "", SHEET, SURE, false);
-        } else if (sheet == LEAVE) {
-            button(l, y, r, y + bh, t("home"), null, LEFT_GAME, 0, true);
-            button(l, y + step, r, y + step + bh, t("cancel"), null, CLOSE, 0, false);
-        } else if (sheet == SURE) {
-            // Vazgeç, menüdeki silme düğmesinin yerinde durur; çift dokunuş oyunu silmez
-            button(l, y, r, y + bh, t("delete"), null, DISCARD, 0, false);
-            button(l, y + step, r, y + step + bh, t("cancel"), null, CLOSE, 0, false);
-        } else for (int i = 0; i < rows; i++) {
-            float yy = y + step * i;
-            button(l, yy, r, yy + bh, t(SETTING[pick] + i), "", CHOOSE, i, false);
-            if (i == set[pick]) icon(check, r - 28 * dp, yy + bh / 2, 24 * dp, mine);
         }
     }
 
     // --- sayfalar ---
 
-    private void settings() {
-        float l = column(520), rr = x0 + x1 - l, y = page();
-        int i = 0;
-        for (int g = 0; g < GROUP.length; g++) {
-            float rh = 54 * dp, b = y + rh * GROUP[g];
-            box(l, y, rr, b, 16 * dp, tile);
-            for (int k = 0; k < GROUP[g]; k++, i++) {
-                float m = y + rh * (k + .5f);
-                boolean dead = i == HAPTIC && !feel.canVibrate;
-                if (k > 0) {
-                    paint.setColor(mix(tile, line, .6f));
-                    canvas.drawRect(l + 16 * dp, y + rh * k, rr - 16 * dp, y + rh * k + Math.max(1, dp * .7f), paint);
-                }
-                float side = 62 * dp;
-                if (OPTIONS[i] != 0) side = text(i == LANG ? Text.LANGS[text.lang][1] : t(SETTING[i] + set[i]), rr - 16 * dp, m, 17 * dp, muted, RIGHT, normal, (rr - l) * .45f) + 30 * dp;
-                else if (dead) side = text(t("noHaptic"), rr - 74 * dp, m, 14 * dp, muted, RIGHT, normal, (rr - l) * .35f) + 90 * dp;
-                if (OPTIONS[i] == 0) toggle(rr - 16 * dp, m, set[i] == 1 && !dead, dead);
-                text(t(SETTING[i]), l + 16 * dp, m, 17 * dp, dead ? muted : ink, LEFT, normal, rr - l - side - 24 * dp);
-                hit(l, y + rh * k, rr, y + rh * (k + 1), ROW, i, false);
-            }
-            y = b + 10 * dp;
-        }
-        y = Math.max(y + 20 * dp, y1 - 66 * dp - scroll);
-        text("renstek", (l + rr) / 2, y + 12 * dp, 24 * dp, ORANGE, CENTER, title, 0);
-        text(t("version") + " " + VERSION, (l + rr) / 2, y + 38 * dp, 13 * dp, muted, CENTER, normal, 0);
-        endPage(y + 50 * dp, t("settings"));
-    }
-
-    private void languages() {
-        show(LANGUAGES);
-        shown = new int[Text.LANGS.length + 1];
-        shown[0] = -1;
-        shownCount = 1;
-        int at = 0;
-        // Telefonun gösteremediği diller listede yer almaz
-        for (int i = 0; i < Text.LANGS.length; i++) if (readable(i)) {
-            if (i == text.lang && !auto) at = shownCount;
-            shown[shownCount++] = i;
-        }
-        scroll = scrollMax = Math.max(0, at * 54 * dp - (y1 - y0) / 3);
-    }
-
-    private int[] shown;
-    private int shownCount;
-
-    private void tongues() {
-        float l = column(520), rr = x0 + x1 - l, y = page(), rh = 54 * dp;
-        box(l, y, rr, y + rh * shownCount, 16 * dp, tile);
-        for (int i = 0; i < shownCount; i++, y += rh) {
-            // Klavye odağı ekranın biraz dışına da gidebilsin
-            if (y + rh < y0 || y > getHeight() + rh) continue;
-            int g = shown[i];
-            boolean on = auto ? g < 0 : g == text.lang;
-            float m = y + rh / 2;
-            if (pressed(TONGUE, g)) box(l, y, rr, y + rh, 16 * dp, mix(tile, ink, .08f));
-            if (i > 0) {
-                paint.setColor(mix(tile, line, .6f));
-                canvas.drawRect(l + 16 * dp, y, rr - 16 * dp, y + Math.max(1, dp * .7f), paint);
-            }
-            text(g < 0 ? t("mode0") : Text.LANGS[g][1], l + 16 * dp, m, 18 * dp, on ? mine : ink, LEFT, g < 0 ? normal : font(g), rr - l - 70 * dp);
-            if (on) icon(check, rr - 28 * dp, m, 24 * dp, mine);
-            hit(l, y, rr, y + rh, TONGUE, g, false);
-        }
-        endPage(y, t("language"));
-    }
-
-    private void toggle(float r, float y, boolean on, boolean dead) {
-        float w = 46 * dp, h = 26 * dp;
-        box(r - w, y - h / 2, r, y + h / 2, h / 2, dead ? line : on ? accent : mix(tile, muted, .75f));
-        paint.setColor(dead ? mix(line, tile, .5f) : 0xFFFFFFFF);
-        canvas.drawCircle(on ? r - h / 2 : r - w + h / 2, y, h / 2 - 3 * dp, paint);
-    }
-
-    /** Ortalanmış küçük başlık; sığmıyorsa ortaya en yakın boşluktan ikiye bölünür. */
-    private void label(String s, float x, float y, float size, float most) {
-        int cut = -1, mid = s.length() / 2;
-        for (int i = 0; i < s.length(); i++) if (s.charAt(i) == ' ' && (cut < 0 || Math.abs(i - mid) < Math.abs(cut - mid))) cut = i;
-        if (cut < 0 || width(s, size, normal) <= most) {
-            text(s, x, y, size, muted, CENTER, normal, most);
-            return;
-        }
-        text(s.substring(0, cut), x, y - size * .35f, size, muted, CENTER, normal, most);
-        text(s.substring(cut + 1), x, y + size * .85f, size, muted, CENTER, normal, most);
-    }
-
     private void stats() {
-        float l = column(520), rr = x0 + x1 - l, y = page(), w = rr - l;
+        float l = column(520), rr = x0 + x1 - l, y = page(60 * dp), w = rr - l;
         int started = 0, won = 0;
         for (int k = 0; k < Grid.KINDS; k++) {
             won += wins(k);
@@ -1397,14 +994,8 @@ final class App extends Ui {
         }
         String last = store.text("lastDay");
         int streak = last.equals(today(0)) || last.equals(today(1)) ? store.num("streak", 0) : 0;
-        String[] a = {t("played"), t("solved"), t("streak"), t("coins")}, v = {"" + started, "" + won, "" + streak, "" + store.num("coins", 0)};
         box(l, y, rr, y + 84 * dp, 16 * dp, tile);
-        for (int i = 0; i < 4; i++) {
-            float m = l + w * (i * 2 + 1) / 8;
-            float shift = i == 3 ? 11 * dp : 0, tw = text(v[i], m + shift, y + 32 * dp, 25 * dp, ink, CENTER, bold, w / 4 - 30 * dp);
-            if (i == 3) coin(m + shift - tw / 2 - 13 * dp, y + 32 * dp, 21 * dp, ORANGE, ON_ORANGE);
-            label(a[i], m, y + 60 * dp, 13 * dp, w / 4 - 8 * dp);
-        }
+        figures(new String[] {"" + started, "" + won, "" + streak, "" + store.num("coins", 0)}, new String[] {t("played"), t("solved"), t("streak"), t("coins")}, 3, -1, l, y + 32 * dp, rr);
         y += 96 * dp;
         float iw = w / Grid.KINDS;
         for (int k = 0; k < Grid.KINDS; k++) {
@@ -1445,49 +1036,48 @@ final class App extends Ui {
         endPage(y, t("stats"));
     }
 
-    private void shop() {
-        float l = column(520), rr = x0 + x1 - l, y = page(), w = rr - l;
-        int coins = store.num("coins", 0);
-        box(l, y, rr, y + 64 * dp, 16 * dp, tile);
-        coin(l + 38 * dp, y + 32 * dp, 42 * dp, ORANGE, ON_ORANGE);
-        float cw = text("" + coins, l + 70 * dp, y + 32 * dp, 28 * dp, ink, LEFT, bold, 0);
-        text(t("coins"), l + 80 * dp + cw, y + 34 * dp, 15 * dp, muted, LEFT, normal, 0);
-        y += 76 * dp;
-        y += paragraph(t("earn"), l + 4 * dp, y, w - 8 * dp, 15 * dp, muted, true) + 14 * dp;
-        for (int g = 0; g < 3; g++) {
-            text(t(GOODS[g]), l + 4 * dp, y + 10 * dp, 20 * dp, ink, LEFT, bold, w);
-            y += 30 * dp;
-            float rh = 60 * dp;
-            int n = PRICE[g].length;
-            box(l, y, rr, y + rh * n, 16 * dp, tile);
-            for (int i = 0; i < n; i++, y += rh) {
-                float m = y + rh / 2, s = 19 * dp, ix = l + 36 * dp;
-                boolean own = (owned[g] >> i & 1) != 0, on = worn[g] == i;
-                if (g == 0) shape(worn[1] == LINES ? TILE : worn[1], ix - s, m - s, 2 * s, ACCENT[i], 0);
-                else if (g == 1 && i == LINES) sheet(ix - s + 2 * dp, m - s + 2 * dp, 2 * s - 4 * dp, tile, ink, ink, dp);
-                else {
-                    shape(g == 1 ? i : TILE, ix - s, m - s, 2 * s, g == 1 ? accent : bg, 0);
-                    number("5", ix, m, g == 1 ? 20 * dp : 25 * dp, g == 1 ? onAccent : ink, g == 1 ? digitFace : face(i), 0);
-                }
-                String s2 = on ? t("inUse") : own ? t("use") : "" + PRICE[g][i];
-                float mark = on || own ? 0 : 12 * dp;
-                boolean can = own || coins >= PRICE[g][i];
-                float bw = Math.min(w * .42f, Math.max(92 * dp, width(s2, 15 * dp, normal) + 26 * dp + mark * 2));
-                if (!on) {
-                    box(rr - 14 * dp - bw, m - 19 * dp, rr - 14 * dp, m + 19 * dp, 12 * dp, can ? own ? bg : accent : mix(tile, line, .5f));
-                    hit(l, y, rr, y + rh, ITEM, g << 8 | i, false);
-                }
-                if (mark > 0) coin(rr - 14 * dp - bw / 2 - width(s2, 15 * dp, normal) / 2, m, 20 * dp, can ? onAccent : muted, can ? accent : tile);
-                text(s2, rr - 14 * dp - bw / 2 + mark, m, 15 * dp, on ? mine : !can ? muted : own ? ink : onAccent, CENTER, normal, bw - 16 * dp);
-                text(t(GOODS[g] + i), l + 68 * dp, m, 17 * dp, ink, LEFT, normal, w - 92 * dp - bw);
-            }
-            y += 20 * dp;
+    protected void swatch(int g, int i, float x, float y) {
+        float s = 19 * dp;
+        if (g == SHAPE && i == LINES) {
+            sheet(x - s + 2 * dp, y - s + 2 * dp, 2 * s - 4 * dp, tile, ink, ink, dp);
+            return;
         }
-        endPage(y, t("shop"));
+        shape(g == SHAPE ? i : TILE, x - s, y - s, 2 * s, g == SHAPE ? accent : bg, 0);
+        number("5", x, y, (g == SHAPE ? 20 : 25) * dp, g == SHAPE ? onAccent : ink, g == SHAPE ? digitFace : face(i), 0);
+    }
+
+    private static final String SAMPLE = "53.67.9126.2195.48198.4.567";
+
+    /** Denenen görünümle tahtanın bir şeridi: seçili hücre ortada, aynı sayılar vurgulu. */
+    protected void sample(float l, float t, float r, float b) {
+        int form = look(SHAPE);
+        boolean lines = form == LINES;
+        Typeface f = face(look(DIGITS));
+        box(l, t, r, b, 16 * dp, mix(bg, tile, .5f));
+        float gap = lines ? 0 : 5 * dp, c = Math.min((b - t - 20 * dp) / 3, (r - l - 20 * dp - 2 * gap) / 9), x = (l + r - 9 * c - 2 * gap) / 2, y = (t + b - 3 * c) / 2, in = lines ? 0 : c * .04f;
+        canvas.save();
+        if (rtl) canvas.scale(-1, 1, (l + r) / 2, 0);
+        for (int i = 0; i < 27; i++) {
+            int col = i % 9, row = i / 9;
+            char d = SAMPLE.charAt(i);
+            boolean on = i == 13;
+            float a = x + col * c + col / 3 * gap, e = y + row * c;
+            int back = on ? accent : d == '9' ? mix(tile, accent, light ? .4f : .38f) : row == 1 || col / 3 == 1 ? mix(tile, accent, .15f) : tile;
+            shape(form, a + in, e + in, c - 2 * in, back, 0);
+            if (d != '.') number("" + d, a + c / 2, e + c / 2, c * .56f, on ? onAccent : ink, f, c * .7f);
+        }
+        if (lines) for (int pass = 0; pass < 2; pass++) for (int i = 0; i < 10; i++) {
+            float w = (pass == 0 ? .5f : 1) * dp;
+            paint.setColor(pass == 0 ? mix(tile, ink, .3f) : ink);
+            if ((i % 3 == 0) != (pass == 1)) continue;
+            canvas.drawRect(x + i * c - w, y - w, x + i * c + w, y + 3 * c + w, paint);
+            if (i < 4) canvas.drawRect(x - w, y + i * c - w, x + 9 * c + w, y + i * c + w, paint);
+        }
+        canvas.restore();
     }
 
     private void how() {
-        float l = column(520), rr = x0 + x1 - l, y = page(), w = rr - l - 32 * dp;
+        float l = column(520), rr = x0 + x1 - l, y = page(60 * dp), w = rr - l - 32 * dp;
         for (int i = -1; i < Grid.KINDS; i++) {
             // Önce nasıl oynandığı, sonra son oynanan tür, sonra diğerleri
             int k = i <= 0 ? kind : i <= kind ? i - 1 : i;

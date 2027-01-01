@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.4] – 2027-01-01
+
+- New shop: a live sample on top with tabs for color, board shape and digits; tap an item to try it before you buy
+
 ## [0.2.3] – 2027-01-01
 
 - Back, undo, redo, notes, hint and menu now share one bar at the bottom; it moves to the right side on landscape phones
