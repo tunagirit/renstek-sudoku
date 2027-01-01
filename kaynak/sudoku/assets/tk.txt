@@ -36,6 +36,7 @@ home=Baş menýu
 delete=Oýny poz
 sure=Ynamyňyz barmy?
 cancel=Ýatyr
+leave=Oýundan çykmak isleýärsiňizmi?
 language=Dil
 sound=Ses
 haptic=Titreme

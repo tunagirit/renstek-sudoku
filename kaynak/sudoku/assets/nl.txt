@@ -36,6 +36,7 @@ home=Hoofdmenu
 delete=Spel verwijderen
 sure=Weet je het zeker?
 cancel=Annuleren
+leave=Wil je het spel verlaten?
 language=Taal
 sound=Geluid
 haptic=Trillen

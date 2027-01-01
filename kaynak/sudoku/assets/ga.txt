@@ -36,6 +36,7 @@ home=Príomh-roghchlár
 delete=Scrios an cluiche
 sure=An bhfuil tú cinnte?
 cancel=Cealaigh
+leave=An bhfuil fonn ort an cluiche a fhágáil?
 language=Teanga
 sound=Fuaim
 haptic=Creathadh

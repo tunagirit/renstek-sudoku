@@ -36,6 +36,7 @@ home=Menu chính
 delete=Xóa ván chơi
 sure=Bạn có chắc không?
 cancel=Hủy
+leave=Bạn có muốn thoát khỏi ván chơi không?
 language=Ngôn ngữ
 sound=Âm thanh
 haptic=Rung

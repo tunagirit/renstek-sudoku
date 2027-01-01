@@ -36,6 +36,7 @@ home=Ana menyuya qayıt
 delete=Oyunu sil
 sure=Əminsən?
 cancel=Ləğv et
+leave=Oyundan çıxmaq istəyirsən?
 language=Dil
 sound=Səs
 haptic=Vibrasiya

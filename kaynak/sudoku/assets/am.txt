@@ -36,6 +36,7 @@ home=ዋና ምናሌ
 delete=ጨዋታውን ሰርዝ
 sure=እርግጠኛ ነህ?
 cancel=ይቅር
+leave=ከጨዋታው መውጣት ትፈልጋለህ?
 language=ቋንቋ
 sound=ድምፅ
 haptic=ንዝረት

@@ -36,6 +36,7 @@ home=Menú principal
 delete=Eliminar partida
 sure=Seguro?
 cancel=Cancelar
+leave=Queres saír da partida?
 language=Idioma
 sound=Son
 haptic=Vibración

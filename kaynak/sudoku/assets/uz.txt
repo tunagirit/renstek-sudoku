@@ -36,6 +36,7 @@ home=Bosh menyu
 delete=O‘yinni o‘chirish
 sure=Ishonchingiz komilmi?
 cancel=Bekor qilish
+leave=O‘yindan chiqmoqchimisiz?
 language=Til
 sound=Tovush
 haptic=Tebranish

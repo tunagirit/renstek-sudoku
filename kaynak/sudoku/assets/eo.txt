@@ -36,6 +36,7 @@ home=Ĉefa menuo
 delete=Forigi la ludon
 sure=Ĉu vi certas?
 cancel=Nuligi
+leave=Ĉu vi volas forlasi la ludon?
 language=Lingvo
 sound=Sono
 haptic=Vibrado

@@ -36,6 +36,7 @@ home=Галоўнае меню
 delete=Выдаліць гульню
 sure=Вы ўпэўнены?
 cancel=Скасаваць
+leave=Выйсці з гульні?
 language=Мова
 sound=Гук
 haptic=Вібрацыя

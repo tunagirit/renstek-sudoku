@@ -36,6 +36,7 @@ home=Glavni meni
 delete=Izbriši igru
 sure=Jesi li siguran?
 cancel=Otkaži
+leave=Želiš li izaći iz igre?
 language=Jezik
 sound=Zvuk
 haptic=Vibracija

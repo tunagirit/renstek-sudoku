@@ -36,6 +36,7 @@ home=Menyja kryesore
 delete=Fshi lojën
 sure=Je i sigurt?
 cancel=Anulo
+leave=Dëshiron të dalësh nga loja?
 language=Gjuha
 sound=Tingulli
 haptic=Dridhja

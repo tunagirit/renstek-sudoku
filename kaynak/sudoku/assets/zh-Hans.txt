@@ -36,6 +36,7 @@ home=主菜单
 delete=删除本局
 sure=确定吗？
 cancel=取消
+leave=要退出游戏吗？
 language=语言
 sound=声音
 haptic=振动

@@ -36,6 +36,7 @@ home=منوی اصلی
 delete=حذف بازی
 sure=مطمئن هستید؟
 cancel=لغو
+leave=می‌خواهید از بازی خارج شوید؟
 language=زبان
 sound=صدا
 haptic=لرزش

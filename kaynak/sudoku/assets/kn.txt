@@ -36,6 +36,7 @@ home=ಮುಖ್ಯ ಮೆನು
 delete=ಆಟವನ್ನು ಅಳಿಸಿ
 sure=ನಿಮಗೆ ಖಚಿತವೇ?
 cancel=ರದ್ದುಮಾಡಿ
+leave=ಆಟದಿಂದ ಹೊರಹೋಗಲು ಬಯಸುವಿರಾ?
 language=ಭಾಷೆ
 sound=ಧ್ವನಿ
 haptic=ಕಂಪನ

@@ -36,6 +36,7 @@ home=תפריט ראשי
 delete=מחיקת המשחק
 sure=בטוח?
 cancel=ביטול
+leave=לצאת מהמשחק?
 language=שפה
 sound=צליל
 haptic=רטט

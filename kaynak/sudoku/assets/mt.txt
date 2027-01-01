@@ -36,6 +36,7 @@ home=Menu ewlieni
 delete=Ħassar il-logħba
 sure=Ċert?
 cancel=Ikkanċella
+leave=Trid toħroġ mil-logħba?
 language=Lingwa
 sound=Ħoss
 haptic=Vibrazzjoni

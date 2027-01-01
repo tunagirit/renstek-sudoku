@@ -36,6 +36,7 @@ home=Menu principal
 delete=Supprimer la partie
 sure=Tu confirmes ?
 cancel=Annuler
+leave=Veux-tu quitter la partie ?
 language=Langue
 sound=Son
 haptic=Vibration

@@ -36,6 +36,7 @@ home=Peamenüü
 delete=Kustuta mäng
 sure=Kas oled kindel?
 cancel=Loobu
+leave=Kas soovid mängust lahkuda?
 language=Keel
 sound=Heli
 haptic=Vibratsioon

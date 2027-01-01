@@ -36,6 +36,7 @@ home=Pagrindinis meniu
 delete=Ištrinti žaidimą
 sure=Ar tikrai?
 cancel=Atšaukti
+leave=Ar nori išeiti iš žaidimo?
 language=Kalba
 sound=Garsas
 haptic=Vibracija

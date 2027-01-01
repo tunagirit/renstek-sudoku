@@ -36,6 +36,7 @@ home=প্রধান মেনু
 delete=খেলা মুছুন
 sure=আপনি কি নিশ্চিত?
 cancel=বাতিল
+leave=আপনি কি খেলা থেকে বের হতে চান?
 language=ভাষা
 sound=শব্দ
 haptic=কম্পন

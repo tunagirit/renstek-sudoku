@@ -36,6 +36,7 @@ home=Hovedmeny
 delete=Slett spillet
 sure=Er du sikker?
 cancel=Avbryt
+leave=Vil du forlate spillet?
 language=Språk
 sound=Lyd
 haptic=Vibrasjon

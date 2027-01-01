@@ -36,6 +36,7 @@ home=Menyu kuu
 delete=Futa mchezo
 sure=Una uhakika?
 cancel=Ghairi
+leave=Unataka kutoka kwenye mchezo?
 language=Lugha
 sound=Sauti
 haptic=Mtetemo

@@ -36,6 +36,7 @@ home=ម៉ឺនុយមេ
 delete=លុបហ្គេម
 sure=តើអ្នកប្រាកដទេ?
 cancel=បោះបង់
+leave=តើអ្នកចង់ចាកចេញពីល្បែងទេ?
 language=ភាសា
 sound=សំឡេង
 haptic=ការញ័រ

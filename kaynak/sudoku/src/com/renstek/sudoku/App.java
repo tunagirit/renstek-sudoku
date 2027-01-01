@@ -16,14 +16,14 @@ import renstek.core.Ui;
 
 /** Sudoku'nun bütün ekranları (B Karo tasarımı). */
 final class App extends Ui {
-    static final String VERSION = "0.2.2";
+    static final String VERSION = "0.2.3";
     // Ekranlar
     private static final int HOME = 0, TYPES = 1, GAME = 2, SETTINGS = 3, STATS = 4, SHOP = 5, HOW = 6, LANGUAGES = 7;
     // Alttan açılan paneller
-    private static final int NONE = 0, LEVELS = 1, DAILY = 2, MENU = 3, WON = 4, LOST = 5, PICK = 6, MAKING = 7, SURE = 8;
+    private static final int NONE = 0, LEVELS = 1, DAILY = 2, MENU = 3, WON = 4, LOST = 5, PICK = 6, MAKING = 7, SURE = 8, LEAVE = 9;
     // Dokunma kimlikleri
     private static final int GO = 1, SHEET = 2, CLOSE = 3, BACK = 4, KIND = 5, LEVEL = 6, DAY = 7, RESUME = 8, CELL = 9, DIGIT = 10,
-            TOOL = 11, RESTART = 12, FILL = 13, ROW = 14, CHOOSE = 15, ITEM = 16, HINT_NEXT = 17, AGAIN = 18, STAT = 20, SWALLOW = 21, TONGUE = 22, DISCARD = 23;
+            TOOL = 11, RESTART = 12, FILL = 13, ROW = 14, CHOOSE = 15, ITEM = 16, HINT_NEXT = 17, AGAIN = 18, STAT = 20, SWALLOW = 21, TONGUE = 22, DISCARD = 23, LEFT_GAME = 24;
     private static final int UNDO = 0, REDO = 1, NOTE = 2, HINT = 3, ERASE = 4;
     private static final String[] SLOT = {"oyun.txt", "gunluk0.txt", "gunluk1.txt"};
     private static final int MODE = 0, DARK = 1, LANG = 2, SOUND = 3, HAPTIC = 4, TIMER = 5, BLIND = 6;
@@ -49,12 +49,12 @@ final class App extends Ui {
     private boolean auto;
     private String locale;
     private final Handler handler = new Handler();
-    private final Path back = path("M 15 5 L 8 12 L 15 19"), gear = path("M 4 7 L 13 7 M 19 7 L 20 7 M 4 17 L 5 17 M 11 17 L 20 17 O 16 7 3 O 8 17 3"),
+    private final Path back = path("M 15 5 L 8 12 L 15 19"), cross = path("M 6 6 L 18 18 M 18 6 L 6 18"), gear = path("M 4 7 L 13 7 M 19 7 L 20 7 M 4 17 L 5 17 M 11 17 L 20 17 O 16 7 3 O 8 17 3"),
             bars = path("M 5 20 L 5 13 M 12 20 L 12 4 M 19 20 L 19 9"), bag = path("M 5 9 L 19 9 L 18 20 L 6 20 Z M 9 9 L 9 7 C 9 3 15 3 15 7 L 15 9"),
             help = path("M 8.5 9 C 8.5 4.3 15.5 4.3 15.5 9 C 15.5 11.5 12 11.5 12 14 M 12 18.4 L 12 18.6"),
             undo = path("M 9 6 L 4 11 L 9 16 M 4 11 L 14 11 C 21 11 21 21 14 21 L 11 21"), redo = path("M 15 6 L 20 11 L 15 16 M 20 11 L 10 11 C 3 11 3 21 10 21 L 13 21"),
             del = path("M 9 6 L 20 6 L 20 18 L 9 18 L 3 12 Z M 12 10 L 16 14 M 16 10 L 12 14"), pen = path("M 4 20 L 5 15 L 16 4 L 20 8 L 9 19 Z"),
-            bulb = path("M 9 17 C 3 13.500 6 5 12 5 C 18 5 21 13.500 15 17 Z M 10 21 L 14 21"), dots = path("M 12 5 L 12 5.1 M 12 12 L 12 12.1 M 12 19 L 12 19.1"),
+            bulb = path("M 9 17 C 3 13.500 6 5 12 5 C 18 5 21 13.500 15 17 Z M 10 21 L 14 21"), dots = path("M 12 4.800 L 12 5.200 O 12 5 0.600 M 12 11.800 L 12 12.200 O 12 12 0.600 M 12 18.800 L 12 19.200 O 12 19 0.600"),
             check = path("M 5 13 L 10 18 L 19 6");
     private final Path[] kindIcon = {path("M 3 3 L 21 3 L 21 21 L 3 21 Z M 9 3 L 9 21 M 15 3 L 15 21 M 3 9 L 21 9 M 3 15 L 21 15"),
             path("M 3 3 L 21 3 L 21 21 L 3 21 Z M 7 7 L 12 7 L 12 12 L 7 12 Z M 16 7 L 17.500 7 L 17.500 17.500 L 7 17.500 L 7 16 L 16 16 Z"),
@@ -66,6 +66,9 @@ final class App extends Ui {
 
     private int screen = HOME, from = HOME, sheet = NONE, pick, statKind;
     private float enter = 1, slide = 1;
+    /** Çubuk yatık telefonda sağda durur. */
+    private boolean side;
+    private int strip;
     private int making;
 
     private final Game[] slots = new Game[3];
@@ -116,6 +119,8 @@ final class App extends Ui {
     App(Activity a) {
         super(a);
         store = new Store(a);
+        still = BACK;
+        mute = SWALLOW;
         speak();
         feel = new Feel(a, new int[] {R.raw.dugme, R.raw.rakam, R.raw.not, R.raw.hata, R.raw.tamam, R.raw.bitti});
         for (int i = 0; i < set.length; i++) set[i] = store.num(SETTING[i], SETTING_DEFAULT[i]);
@@ -176,6 +181,7 @@ final class App extends Ui {
         digitFace = face(worn[2]);
         feel.sound = set[SOUND] == 1;
         feel.haptic = set[HAPTIC] == 1;
+        strip = th == 0 ? 0xFFDFE0E5 : th == 1 ? 0xFF26272D : 0xFF131316;
         colors(back, tileC, light ? 0xFF1B1B1D : 0xFFF1F1F3, light ? 0xFF66666D : 0xFFA3A3AD, light ? 0xFFD3D3D9 : 0xFF3B3C44, light);
     }
 
@@ -563,6 +569,7 @@ final class App extends Ui {
             case SHEET: open(a); break;
             case CLOSE: closeSheet(); break;
             case BACK: goBack(); break;
+            case LEFT_GAME: leave(); break;
             case KIND:
                 kind = a;
                 store.put("kind", a);
@@ -700,6 +707,10 @@ final class App extends Ui {
     protected void draw() {
         enter = run(enter, .2f);
         if (sheet != NONE || hintCell >= 0) slide = run(slide, .22f);
+        float right = x1, bottom = y1;
+        side = x1 - x0 > (y1 - y0) * 1.05f && y1 - y0 < 480 * dp;
+        if (side) x1 -= 58 * dp;
+        else y1 -= 54 * dp;
         canvas.save();
         if (enter < 1) canvas.translate((1 - ease(enter)) * 28 * dp * (screen == HOME != rtl ? -1 : 1), 0);
         if (screen != GAME) mirror((x0 + x1) / 2);
@@ -715,8 +726,64 @@ final class App extends Ui {
         }
         unmirror();
         canvas.restore();
+        toolbar(right, bottom);
+        x1 = right;
+        y1 = bottom;
         if (sheet != NONE) sheet();
         unmirror();
+    }
+
+    /** Gezinme çubuğu: altta, yatık telefonda sağda. Geri bir uçta, menü öteki uçta, işler arada. */
+    private void toolbar(float right, float bottom) {
+        float w = getWidth(), h = getHeight();
+        paint.setColor(strip);
+        if (side) {
+            canvas.drawRect(x1, 0, w, h, paint);
+            hit(x1, 0, w, h, SWALLOW, 0, true);
+        } else {
+            canvas.drawRect(0, y1, w, h, paint);
+            hit(0, y1, w, h, SWALLOW, 0, true);
+        }
+        if (screen == HOME) {
+            boolean wide = !side && right - x0 > (y1 - y0) * 1.05f;
+            float half = Math.min(420 * dp, (wide ? (right - x0) / 2 : right - x0) - 40 * dp) / 2, c = wide ? x0 + (right - x0) * .75f : (x0 + right) / 2;
+            float step = side ? Math.min(60 * dp, (bottom - y0 - 30 * dp) / 4) : Math.min(56 * dp, half / 2.6f);
+            Path[] ic = {help, bars, bag, gear};
+            int[] go = {HOW, STATS, SHOP, SETTINGS};
+            for (int i = 0; i < 4; i++) {
+                float x = c + half - 12 * dp - (3 - i) * step;
+                if (side) item(ic[i], (x1 + right) / 2, y0 + step * (i + .5f), step, true, false, GO, go[i]);
+                else item(ic[i], rtl ? x0 + right - x : x, (y1 + bottom) / 2, step, true, false, GO, go[i]);
+            }
+            float v = wide ? x0 + 20 * dp : c - half;
+            if (side) text("v" + VERSION, (x1 + right) / 2, bottom - 16 * dp, 13 * dp, muted, CENTER, normal, 52 * dp);
+            else text("v" + VERSION, rtl ? x0 + right - v : v, (y1 + bottom) / 2, 13 * dp, muted, rtl ? RIGHT : LEFT, normal, 0);
+            return;
+        }
+        float most = Math.min(right - x0, (screen == GAME ? 560 : 544) * dp), edge = (x0 + right - most) / 2, step = Math.min(side ? 60 * dp : 64 * dp, (side ? bottom - y0 : most) / 6);
+        int n = screen == GAME ? 6 : 1;
+        for (int i = 0; i < n; i++) {
+            float k = (side ? bottom - y0 - step : most - step) / 5 * i + step / 2;
+            // Sağdan sola dillerde yalnızca geri ile menü yer değiştirir; araçların sırası aynı kalır
+            if (!side && rtl && (i == 0 || i == 5)) k = most - k;
+            float x = side ? (x1 + right) / 2 : edge + k, y = side ? bottom - k : (y1 + bottom) / 2;
+            if (i == 0) {
+                mirror(x);
+                // Oyunda geri yerine çarpı durur ve çıkmadan önce sorar
+                if (screen == GAME) item(cross, x, y, step, true, false, SHEET, LEAVE);
+                else item(back, x, y, step, true, false, BACK, 0);
+                unmirror();
+            } else if (i == 5) item(dots, x, y, step, true, false, SHEET, MENU);
+            else item(i == 1 ? undo : i == 2 ? redo : i == 3 ? pen : bulb, x, y, step, i > 2 || (i == 1 ? game.canUndo() : game.canRedo()), i == 3 && noteMode, TOOL, i - 1);
+        }
+    }
+
+    private void item(Path p, float x, float y, float room, boolean on, boolean lit, int id, int arg) {
+        float a = side ? 29 * dp : room / 2, b = side ? room / 2 : 27 * dp;
+        int c = !on ? mix(strip, muted, .5f) : lit || pressed(id, arg) ? mine : ink;
+        arrow(p, x, y, 26 * dp, c);
+        if (lit) box(x - 18 * dp, y + 20 * dp, x + 18 * dp, y + 23 * dp, 1.5f * dp, c);
+        if (on) hit(x - a, y - b, x + a, y + b, id, arg, id == TOOL);
     }
 
     private float r(float v) {
@@ -758,14 +825,7 @@ final class App extends Ui {
         paint.setColor(bg);
         canvas.drawRect(-getWidth(), 0, 2 * getWidth(), y0 + 60 * dp, paint);
         hit(-getWidth(), 0, 2 * getWidth(), y0 + 60 * dp, SWALLOW, 0, true);
-        header(name, false);
-    }
-
-    private void header(String name, boolean menu) {
-        float y = y0 + 32 * dp, l = screen == GAME ? x0 + 12 * dp : column(520) - 12 * dp;
-        arrow(back, l + 20 * dp, y, 24 * dp, ink);
-        hit(l - 8 * dp, y0 + 4 * dp, l + 48 * dp, y0 + 60 * dp, BACK, 0, false);
-        text(name, l + 48 * dp, y, 20 * dp, ink, LEFT, bold, x1 - l - 110 * dp);
+        text(name, column(520) + 4 * dp, y0 + 32 * dp, 22 * dp, ink, LEFT, bold, x1 - x0 - 48 * dp);
     }
 
     private static String clock(long ms) {
@@ -791,7 +851,7 @@ final class App extends Ui {
         float cx = wide ? x0 + w * .75f : x0 + w / 2, l = cx - cw / 2, r = cx + cw / 2;
         int res = resumable();
         float bh = Math.min(58 * dp, h * .1f + 14 * dp), step = bh + 10 * dp;
-        float bottom = y1 - 62 * dp, top = bottom - (wide ? Math.max(12 * dp, (h - 62 * dp - step * 3) / 2) : 20 * dp) - step * (res >= 0 ? 3 : 2) + 10 * dp;
+        float bottom = y1, top = bottom - (wide ? Math.max(12 * dp, (h - step * 3) / 2) : 20 * dp) - step * (res >= 0 ? 3 : 2) + 10 * dp;
         float ax = wide ? x0 + w * .27f : cx, ah = wide ? h : top - y0, s = Math.min(56 * dp, ah / 5.2f), g = s * .11f;
         float ay = y0 + (ah - s * 3 - g * 2 - s * 1.35f) / 2;
         String art = "534672198";
@@ -811,16 +871,6 @@ final class App extends Ui {
         int n = 0;
         for (int i = 1; i < 3; i++) if (slots[i] != null && slots[i].done && slots[i].day.equals(today(0))) n++;
         button(l, y, r, y + bh, t("daily"), n + "/2", SHEET, DAILY, false);
-        float fy = y1 - 30 * dp;
-        float fl = wide ? x0 + 20 * dp : l;
-        text("v" + VERSION, fl, fy, 13 * dp, muted, LEFT, normal, 0);
-        Path[] ic = {help, bars, bag, gear};
-        int[] go = {HOW, STATS, SHOP, SETTINGS};
-        for (int i = 0; i < 4; i++) {
-            float x = r - 12 * dp - (3 - i) * 50 * dp;
-            icon(ic[i], x, fy, 25 * dp, ink);
-            hit(x - 25 * dp, fy - 25 * dp, x + 25 * dp, fy + 25 * dp, GO, go[i], false);
-        }
     }
 
     private void types() {
@@ -845,18 +895,18 @@ final class App extends Ui {
         Grid g = game.grid;
         int cols = g.n == 9 && h < 430 * dp && w < h * 1.3f ? 10 : g.n == 9 || g.n == 4 ? 5 : 7, rows = (g.n + cols) / cols;
         // İki yerleşimden tahtayı daha büyük gösteren seçilir; yanda tuşlara en az 220 dp kalır
-        float tall = Math.min(w - 16 * dp, h - (80 + 40 + rows * 44) * dp), side = Math.min(h - 24 * dp, Math.min(w * .56f, w - 260 * dp));
-        boolean wide = side > tall, small = !wide && h < 540 * dp;
-        float top = (small ? 44 : 56) * dp, info = small ? 20 * dp : 30 * dp, board, cl, cr, ct;
+        float tall = Math.min(w - 16 * dp, h - (80 + rows * 44) * dp), beside = Math.min(h - 24 * dp, Math.min(w * .56f, w - 260 * dp));
+        boolean wide = beside > tall, small = !wide && h < 540 * dp;
+        float top = (small ? 40 : 52) * dp, info = small ? 20 * dp : 30 * dp, board, cl, cr, ct;
         if (wide) {
-            board = side;
+            board = beside;
             bx = x0 + (w - board - 24 * dp - Math.min(460 * dp, w - board - 56 * dp)) / 2;
             by = y0 + (h - board) / 2;
             cl = bx + board + 24 * dp;
             cr = cl + Math.min(460 * dp, w - board - 56 * dp);
             ct = y0 + top + info;
         } else {
-            float need = (small ? 40 + rows * 44 : 74 + rows * 56) * dp;
+            float need = (small ? Math.max(104, rows * 44) : Math.max(150, 12 + rows * 56)) * dp;
             board = Math.min(Math.min(w - (small ? 16 : 32) * dp, h - top - info - need - 16 * dp), 760 * dp);
             bx = x0 + (w - board) / 2;
             by = y0 + top + info;
@@ -866,14 +916,8 @@ final class App extends Ui {
             ct = by + board + 12 * dp;
         }
         // Üst satır
-        float hx = wide ? cl - 16 * dp : x0 + 4 * dp, hy = y0 + top / 2 + (small ? 0 : 4 * dp);
         mirror(wide ? (cl + cr) / 2 : (x0 + x1) / 2);
-        arrow(back, hx + 26 * dp, hy, 24 * dp, ink);
-        hit(hx, hy - 24 * dp, hx + 50 * dp, hy + 24 * dp, BACK, 0, false);
-        float dx = (wide ? cr : x1 - 8 * dp) - 20 * dp;
-        text(kindName(g.kind) + ", " + t("level" + game.level), hx + 52 * dp, hy, 20 * dp, ink, LEFT, bold, dx - hx - 84 * dp);
-        icon(dots, dx, hy, 26 * dp, ink);
-        hit(dx - 26 * dp, hy - 24 * dp, dx + 26 * dp, hy + 24 * dp, SHEET, MENU, false);
+        text(kindName(g.kind) + ", " + t("level" + game.level), (wide ? cl : bx) + 2 * dp, y0 + top / 2 + (small ? 0 : 4 * dp), 20 * dp, ink, LEFT, bold, (wide ? cr - cl : board) - 4 * dp);
         float iy = y0 + top + info / 2 - 2 * dp, il = wide ? cl : bx, ir = wide ? cr : bx + board;
         String s = "";
         if (g.cageOf != null && sel >= 0) {
@@ -899,23 +943,9 @@ final class App extends Ui {
             unmirror();
             return;
         }
-        float gapK = small ? 5 * dp : 8 * dp, toolH = (small ? 40 : 62) * dp, room = bottom - ct - toolH - 6 * dp;
+        float gapK = small ? 5 * dp : 8 * dp, room = bottom - ct;
         float kh = Math.min((room - gapK * (rows - 1)) / rows, 72 * dp), kw = (cr - cl - gapK * (cols - 1)) / cols;
-        float used = toolH + 6 * dp + kh * rows + gapK * (rows - 1), ty = ct + Math.max(0, (bottom - ct - used) * (wide ? .5f : .65f));
-        String[] names = {t("undo"), t("redo"), t("note"), t("hint")};
-        Path[] ic = {undo, redo, pen, bulb};
-        for (int i = 0; i < 4; i++) {
-            float l = cl + (cr - cl) * i / 4, r = cl + (cr - cl) * (i + 1) / 4, m = (l + r) / 2;
-            boolean on = i > 1 || (i == 0 ? game.canUndo() : game.canRedo());
-            boolean lit = i == NOTE && noteMode;
-            if (lit) box(l + 5 * dp, ty, r - 5 * dp, ty + toolH, r(14 * dp), accent);
-            else if (pressed(TOOL, i) && on) box(l + 5 * dp, ty, r - 5 * dp, ty + toolH, r(14 * dp), mix(bg, ink, .1f));
-            int c = lit ? onAccent : on ? ink : mix(bg, muted, .55f);
-            icon(ic[i], m, ty + (small ? toolH / 2 : 23 * dp), 24 * dp, c);
-            if (!small) text(names[i], m, ty + 48 * dp, 13 * dp, c, CENTER, normal, r - l - 12 * dp);
-            if (on) hit(l, ty - 3 * dp, r, ty + toolH + 3 * dp, TOOL, i, true);
-        }
-        float ky = ty + toolH + 6 * dp;
+        float ky = ct + Math.max(0, (room - kh * rows - gapK * (rows - 1)) * .5f);
         for (int i = 0; i <= g.n; i++) {
             float l = cl + i % cols * (kw + gapK), t = ky + i / cols * (kh + gapK);
             boolean erase = i == g.n, used2 = !erase && game.left(i + 1) <= 0;
@@ -1188,7 +1218,7 @@ final class App extends Ui {
         boolean modal = sheet == MAKING;
         hit(-getWidth(), 0, 2 * getWidth(), getHeight(), modal ? SWALLOW : CLOSE, 0, modal);
         float w = Math.min(x1 - x0, 480 * dp), l = x0 + (x1 - x0 - w) / 2, r = l + w, pad = 20 * dp;
-        int rows = sheet == LEVELS ? Grid.levels(kind) + 1 : sheet == DAILY ? 2 : sheet == MENU ? 4 : sheet == WON || sheet == SURE ? 2 : sheet == LOST ? 2 : sheet == PICK ? OPTIONS[pick] : 0;
+        int rows = sheet == LEVELS ? Grid.levels(kind) + 1 : sheet == DAILY ? 2 : sheet == MENU ? 4 : sheet == WON || sheet == SURE || sheet == LEAVE ? 2 : sheet == LOST ? 2 : sheet == PICK ? OPTIONS[pick] : 0;
         float extra = sheet == WON ? (150 + 26 * Grid.bits(wonBadges)) * dp : sheet == LOST ? 52 * dp : sheet == MAKING ? 150 * dp : sheet == LEVELS ? 0 : 44 * dp;
         float full = y1 - y0 - 20 * dp, bh = Math.min(58 * dp, (full - extra - pad * 2) / Math.max(1, rows) - 10 * dp), step = bh + 10 * dp;
         float h = pad * 2 + extra + rows * step - (rows > 0 ? 10 * dp : 0), y = y1 - h + (1 - ease(slide)) * h * .6f;
@@ -1242,7 +1272,7 @@ final class App extends Ui {
             button(l, y + step, r, y + step + bh, t("home"), null, GO, HOME, false);
             return;
         }
-        text(t(sheet == DAILY ? "daily" : sheet == MENU ? "menu" : sheet == SURE ? "sure" : SETTING[pick]), l + 4 * dp, y + 14 * dp, 20 * dp, ink, LEFT, bold, r - l);
+        text(t(sheet == DAILY ? "daily" : sheet == MENU ? "menu" : sheet == SURE ? "sure" : sheet == LEAVE ? "leave" : SETTING[pick]), l + 4 * dp, y + 14 * dp, 20 * dp, ink, LEFT, bold, r - l);
         y += extra;
         if (sheet == DAILY) {
             for (int i = 0; i < 2; i++) {
@@ -1257,6 +1287,9 @@ final class App extends Ui {
             button(l, y + step, r, y + step + bh, t("restart"), "", RESTART, 0, false);
             button(l, y + step * 2, r, y + step * 2 + bh, t("how"), "", GO, HOW, false);
             button(l, y + step * 3, r, y + step * 3 + bh, t("delete"), "", SHEET, SURE, false);
+        } else if (sheet == LEAVE) {
+            button(l, y, r, y + bh, t("home"), null, LEFT_GAME, 0, true);
+            button(l, y + step, r, y + step + bh, t("cancel"), null, CLOSE, 0, false);
         } else if (sheet == SURE) {
             // Vazgeç, menüdeki silme düğmesinin yerinde durur; çift dokunuş oyunu silmez
             button(l, y, r, y + bh, t("delete"), null, DISCARD, 0, false);

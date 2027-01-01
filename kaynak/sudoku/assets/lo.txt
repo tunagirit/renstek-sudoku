@@ -36,6 +36,7 @@ home=ເມນູຫຼັກ
 delete=ລຶບເກມ
 sure=ເຈົ້າແນ່ໃຈບໍ?
 cancel=ຍົກເລີກ
+leave=ເຈົ້າຕ້ອງການອອກຈາກເກມບໍ?
 language=ພາສາ
 sound=ສຽງ
 haptic=ການສັ່ນ

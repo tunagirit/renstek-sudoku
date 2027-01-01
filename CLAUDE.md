@@ -23,7 +23,8 @@ Akış: özellikler → tasarım seçimi → sesleri dinletme → oynanabilir s�
 - Ses ve titreşim için ayrı anahtar. Titreşim donanımı yoksa anahtar kapalı ve kilitli; bunu bildirmeyen eski sürümlerde (3.0 öncesi) açılabilir kalır.
 - Puanın adı RensPoint (R yazan para, `Ui.coin`). Yalnızca oynayarak kazanılır, gerçek parayla satılmaz. Mağazada sadece görünüm: 12 vurgu rengi, 6 tahta biçimi, 12 rakam stili; ucuz olmasın (300-1500).
 - Tema: Otomatik, Açık, Koyu; koyu modun türü ayrıca Normal ya da AMOLED. Renk körü modunun türleri vardır. Gereksiz ayar eklenmez (notları silme ve aralık ayarı kaldırıldı).
-- Fontlar `fontlar.js` ile Google Fonts'tan iner: yazılar Manrope, oyun adı Space Grotesk, rakam stilleri `r1`-`r11`.
+- Fontlar `fontlar.js` ile Google Fonts'tan iner: yazılar Manrope, oyun adı Space Grotesk, Sudoku rakam stilleri `sudoku/assets` içinde `r1`-`r11`. Oyuna özel font o oyunun klasöründe durur.
+- Ekranlar arası geçiş, ayarlar, dil ve alt çubuk `core/Shell.java`, kayıt `core/Store.java` içinde; yeni oyun `Shell`'den türer (oyunun düğme kimlikleri 100'den, ekran ve pencereleri 10'dan başlar). Sudoku henüz kendi kopyasını kullanır; büyük değişiklikte `Shell`'e taşınır.
 - Android teması `isLightTheme=false` olan Material'dir ve `forceDarkAllowed` kapalıdır; yoksa sistemin "bütün uygulamaları karart" ayarı Açık temayı siyaha çevirir. Yayından önce bu ayar açıkken denenir.
 - Titreşim: Android 8 öncesinde süreler ayrıdır (`Feel.OLD_MS`, en kısası 20 ms); eski motorlar kısa titreşimi hissettirmez.
 - Renk körü modu (yüksek karşıtlık, desen/sembol), klavye ve trackball desteği.
@@ -33,6 +34,9 @@ Akış: özellikler → tasarım seçimi → sesleri dinletme → oynanabilir s�
 
 ## Görünüm
 - Seçilen tasarım: B Karo (`tasarim/sudoku.html`, 2026-12-31). Her hücre, düğme ve ayar grubu yuvarlak köşeli karo; açık gri zemin, beyaz karo, turuncu ana düğme. Diğer oyunlar da bu düzeni kullanır.
+- Alt çubuk (Sudoku 0.2.3, 2027-01-01): düz, zeminden biraz koyu gri (`strip`); parlak siyah Symbian çubuğu istenmedi. Ana ekranda sürüm ve sayfa simgeleri, oyunda geri, geri al, ileri al, not, ipucu ve menü, sayfalarda geri. Yatık telefonda sağda durur, sistemin alt alanı çubukla aynı renktedir. Solitaire ve sonraki oyunlarda `Shell.toolbar` çizer, oyun kendi düğmelerini `tools()` içinde `slot()` ile ekler; renkli masada çubuk masanın koyusudur.
+- Oyun ekranında geri yerine çarpı durur; basınca "Oyundan çıkmak istiyor musun?" diye sorar (`LEAVE`, metni `leave`). Telefonun geri tuşu sormadan kaydedip çıkar.
+- Modern Belle ve Symbian denemeleri `saklanan/` klasöründe durur; kullanıcı şimdilik iptal etti, kendisi istemeden geri getirilmez.
 - Ses kuralları: aşırı kısa, kuru, yankısız, sakin ve akustik; bip, lazer, oyun konsolu sesi olmaz. ElevenLabs ile üretilir (`sound-effects` becerisi, süre en düşük: 0,5 sn), `ses/aday.js` kırpıp 48 kHz yapar.
 - Sesler: altı an, altı dosya (`res/raw`: `dugme`, `rakam`, `not`, `hata`, `tamam`, `bitti`), hepsi `ses/aday.js` içindeki A adayları (kullanıcı seçti, 2027-01-01); `node kaynak/ses/aday.js <oyun>` yazar. `tamam` ve `bitti` rakam kaydının tekrarıdır. Hücre seçerken ses yok; hışırtı ve ince ses eklenmez. Eski ses `ses/eski/tok.wav`. Ses gecikmesin diye dosyalar 48 kHz kalır (hızlı ses yolu), `Feel.wake` her dokunuşta çıkışı uyanık tutar, ses titreşimden önce çalınır.
 
@@ -43,12 +47,27 @@ Akış: özellikler → tasarım seçimi → sesleri dinletme → oynanabilir s�
 - Hatalar ve çakışan sayılar gösterilmez, ayarı da yoktur (hile sayılır): renk, ses ya da silinen notlar da belli etmez. Tahta yanlışla dolarsa yalnızca hata sayısı yazılır. Aynı sayılar vurgulanır.
 - Killer: kafes toplamı ve kalan toplam küçük yazıyla görünür.
 - Seçili hücreye yeniden dokununca seçim kalkar. Hücre seçili değilken rakam tuşu tahtadaki o rakamları vurgular, yeniden basınca kaldırır (`App.mark`).
-- Oyun menüsünün son düğmesi "Oyunu sil" (kırmızı): "Emin misin?" diye sorar, onaylanınca kaydı siler, ana ekrana döner. Kaydederek çıkmak için geri tuşu ya da sol üstteki ok.
+- Oyun menüsünün son düğmesi "Oyunu sil" (kırmızı): "Emin misin?" diye sorar, onaylanınca kaydı siler, ana ekrana döner. Kaydederek çıkmak için geri tuşu ya da çubuktaki çarpı.
 - Geri al, ileri al, yeniden başlat.
 - İpucu sayıyı vermekle kalmaz, sonraki mantıksal adımı açıklar.
 - Süre. Uzman ve Usta üç hatada biter (`Game.limited`), diğerlerinde sınır yok; ayarı yoktur.
 - Tahta biçimi, rakam stili ve renk seçimi (mağazadan).
 - Günlük bulmaca: Klasik ve Killer ayrı.
+
+## Solitaire
+- Türler: Klondike (1 ya da 3 kart çekme), Spider (1, 2, 4 renk), FreeCell. Kilitli bölüm yok, serbest oyun.
+- Her deste çözülebilir; oyuna verilmeden önce çözücüyle doğrulanır.
+- Sürükle-bırak, tek dokunuşla taşıma, otomatik toplama.
+- Geri al, yeniden başlat, geçerli hamleyi gösteren ipucu.
+- Süre, hamle sayısı, skor.
+- Mağaza: kart ön yüzü, arka deseni, masa teması (RensPoint ile).
+- Solak modu: deste ve toplama yerleri yer değiştirir.
+- Günlük bulmaca: her gün iki deste; biri Klondike, öteki sırayla Spider ya da FreeCell.
+- Kazanma animasyonu (mağazada 6 tane): Çağlayan, Yelpaze, Girdap, Yağmur, Havai fişek, Dalga.
+- Sesler Sudoku ile aynı; ek olarak kart koyma ve dağıtma (`ses/aday.js` içindeki `S`, dinleme: `node kaynak/ses/solitaire.js`). Seçilenler: `kart-b` ve `dagit-b` (`res/raw`: `kart`, `dagit`).
+- Çözülebilir desteler `assets/desteler.bin` içinde (tür başına 10.000 deste, deste başına bir bit); `test/` altındaki `Desteler` üretir. Dağıtım ya da kurallar değişirse yeniden üretilir, yoksa çözümsüz deste çıkar.
+- Günlük: çift günde Klondike 1 kart + FreeCell, tek günde Klondike 3 kart + Spider 2 takım.
+- Seçilen tasarım: A Karo (`tasarim/solitaire.html`, 2027-01-01). Mağaza taslağı: `tasarim/solitaire-magaza.html` (12 kart paketi, 12 kart arkası, 12 renk, 6 masa).
 
 ## GitHub sayfası (tüm oyunlarda aynı)
 - Sayfa elle yazılmaz: `node kaynak/sayfa.js <oyun> <repo klasörü>` afişi, README'yi ve repo içeriğini tek şablondan üretir. Oyuna özel yalnızca `<oyun>/sayfa/sayfa.json` (ad, iki satır afiş yazısı, "Nedir" cümlesi, beş özellik satırı; İngilizce ve Türkçe) ile `CHANGELOG.md` ve `CHANGELOG.en.md` (Renstek Apps'teki Değişiklikler ekranı ikisini okur, birlikte güncellenir).

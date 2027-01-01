@@ -36,6 +36,7 @@ home=Hoofkieslys
 delete=Verwyder spel
 sure=Is jy seker?
 cancel=Kanselleer
+leave=Wil jy die spel verlaat?
 language=Taal
 sound=Klank
 haptic=Vibrasie

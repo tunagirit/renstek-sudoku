@@ -36,6 +36,7 @@ home=Főmenü
 delete=Játék törlése
 sure=Biztos vagy benne?
 cancel=Mégse
+leave=Kilépsz a játékból?
 language=Nyelv
 sound=Hang
 haptic=Rezgés

@@ -36,6 +36,7 @@ home=Menu nagusia
 delete=Ezabatu partida
 sure=Ziur zaude?
 cancel=Utzi
+leave=Jokotik irten nahi duzu?
 language=Hizkuntza
 sound=Soinua
 haptic=Dardara

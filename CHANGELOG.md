@@ -1,5 +1,10 @@
 # Değişiklik Günlüğü
 
+## [0.2.3] – 2027-01-01
+
+- Geri, geri al, ileri al, not, ipucu ve menü artık altta tek çubukta; yatık telefonda çubuk sağa geçer
+- Oyundan çıkış artık çarpı düğmesiyle; çıkmadan önce sorar
+
 ## [0.2.2] – 2027-01-01
 
 - Telefon bütün uygulamaları zorla karartırken "Açık" tema artık siyah açılmaz

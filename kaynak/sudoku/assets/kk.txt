@@ -36,6 +36,7 @@ home=Басты мәзір
 delete=Ойынды жою
 sure=Сенімдісіз бе?
 cancel=Бас тарту
+leave=Ойыннан шыққыңыз келе ме?
 language=Тіл
 sound=Дыбыс
 haptic=Діріл

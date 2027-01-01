@@ -36,6 +36,7 @@ home=Ana menü
 delete=Oyunu sil
 sure=Emin misin?
 cancel=Vazgeç
+leave=Oyundan çıkmak istiyor musun?
 language=Dil
 sound=Ses
 haptic=Titreşim

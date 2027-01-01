@@ -36,6 +36,7 @@ home=메인 메뉴
 delete=게임 삭제
 sure=정말 삭제할까요?
 cancel=취소
+leave=게임에서 나갈까요?
 language=언어
 sound=소리
 haptic=진동

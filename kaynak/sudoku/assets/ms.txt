@@ -36,6 +36,7 @@ home=Menu utama
 delete=Padam permainan
 sure=Anda pasti?
 cancel=Batal
+leave=Anda mahu keluar daripada permainan?
 language=Bahasa
 sound=Bunyi
 haptic=Getaran

@@ -36,6 +36,7 @@ home=Aðalvalmynd
 delete=Eyða leik
 sure=Ertu viss?
 cancel=Hætta við
+leave=Viltu hætta í leiknum?
 language=Tungumál
 sound=Hljóð
 haptic=Titringur

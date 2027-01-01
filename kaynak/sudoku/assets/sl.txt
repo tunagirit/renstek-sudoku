@@ -36,6 +36,7 @@ home=Glavni meni
 delete=Izbriši igro
 sure=Ali res?
 cancel=Prekliči
+leave=Želiš zapustiti igro?
 language=Jezik
 sound=Zvok
 haptic=Vibriranje

@@ -36,6 +36,7 @@ home=Hlavná ponuka
 delete=Odstrániť hru
 sure=Naozaj?
 cancel=Zrušiť
+leave=Chceš opustiť hru?
 language=Jazyk
 sound=Zvuk
 haptic=Vibrovanie

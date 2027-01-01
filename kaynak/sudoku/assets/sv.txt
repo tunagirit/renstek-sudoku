@@ -36,6 +36,7 @@ home=Huvudmeny
 delete=Ta bort spelet
 sure=Är du säker?
 cancel=Avbryt
+leave=Vill du lämna spelet?
 language=Språk
 sound=Ljud
 haptic=Vibration

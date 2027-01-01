@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.3] – 2027-01-01
+
+- Back, undo, redo, notes, hint and menu now share one bar at the bottom; it moves to the right side on landscape phones
+- Leaving a game is now a close button that asks first
+
 ## [0.2.2] – 2027-01-01
 
 - "Light" theme no longer turns black when the phone darkens all apps

@@ -36,6 +36,7 @@ home=Meniul principal
 delete=Șterge jocul
 sure=Sigur?
 cancel=Anulează
+leave=Vrei să ieși din joc?
 language=Limbă
 sound=Sunet
 haptic=Vibrații

@@ -43,6 +43,7 @@ home=Main menu
 delete=Delete game
 sure=Are you sure?
 cancel=Cancel
+leave=Do you want to leave the game?
 language=Language
 sound=Sound
 haptic=Vibration

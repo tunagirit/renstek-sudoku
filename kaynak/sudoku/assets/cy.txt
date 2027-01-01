@@ -36,6 +36,7 @@ home=Prif ddewislen
 delete=Dileu'r gêm
 sure=Wyt ti'n siŵr?
 cancel=Canslo
+leave=Wyt ti eisiau gadael y gêm?
 language=Iaith
 sound=Sain
 haptic=Dirgryniad

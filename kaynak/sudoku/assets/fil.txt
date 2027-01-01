@@ -36,6 +36,7 @@ home=Pangunahing menu
 delete=Burahin ang laro
 sure=Sigurado ka ba?
 cancel=Kanselahin
+leave=Gusto mo bang umalis sa laro?
 language=Wika
 sound=Tunog
 haptic=Pag-vibrate

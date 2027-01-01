@@ -36,6 +36,7 @@ home=Menu principal
 delete=Eliminar jogo
 sure=Tens a certeza?
 cancel=Cancelar
+leave=Queres sair do jogo?
 language=Idioma
 sound=Som
 haptic=Vibração

@@ -36,6 +36,7 @@ home=Башкы меню
 delete=Оюнду өчүрүү
 sure=Ишенесизби?
 cancel=Жокко чыгаруу
+leave=Оюндан чыккыңыз келеби?
 language=Тил
 sound=Үн
 haptic=Титирөө

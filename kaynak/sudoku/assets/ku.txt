@@ -36,6 +36,7 @@ home=Menuya sereke
 delete=Lîstikê jê bibe
 sure=Tu piştrast î?
 cancel=Betal bike
+leave=Tu dixwazî ji lîstikê derkevî?
 language=Ziman
 sound=Deng
 haptic=Lerizîn

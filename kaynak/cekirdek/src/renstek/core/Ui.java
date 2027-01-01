@@ -33,6 +33,10 @@ public abstract class Ui extends View {
     /** Bir dp'nin piksel karşılığı, güvenli alan ve son kareden beri geçen süre (sn). */
     protected float dp, x0, y0, x1, y1, dt;
     protected int bg, tile, ink, muted, line;
+    /** Kaydırılan içeriğin dışında duran düğme: odak ona gelince sayfa kaymaz. */
+    protected int still = -1;
+    /** Dokunmayı yalnızca yutan yer; odak buraya gitmez. */
+    protected int mute = -1;
     protected Typeface normal, bold;
     /** Oyun adının ve sade rakamların yazı tipi; dile göre değişmez. */
     protected final Typeface title, plain;
@@ -101,6 +105,11 @@ public abstract class Ui extends View {
         this.line = line;
         if (Modern.SDK >= 21) Modern.bars(activity, this, bg, light);
         invalidate();
+    }
+
+    /** Renkli zeminli ekranda sistem çubuklarının simgelerini uydurur. */
+    protected void bars(int back, boolean light) {
+        if (Modern.SDK >= 21) Modern.bars(activity, this, back, light);
     }
 
     /** Telefon koyu temada mı? Android 2.2'den önce koyu tema yok. */
@@ -401,7 +410,7 @@ public abstract class Ui extends View {
     }
 
     /** "M x y L x y C … Z" biçimindeki kısa yol dilini çözer. */
-    protected static Path path(String s) {
+    public static Path path(String s) {
         Path p = new Path();
         String[] t = s.split(" ");
         for (int i = 0; i < t.length; ) {
@@ -422,7 +431,7 @@ public abstract class Ui extends View {
         return p;
     }
 
-    protected static int mix(int a, int b, float t) {
+    public static int mix(int a, int b, float t) {
         int r = 0;
         for (int s = 0; s < 32; s += 8) {
             int x = a >>> s & 255, y = b >>> s & 255;
@@ -570,7 +579,8 @@ public abstract class Ui extends View {
         for (int i = 0; i < hits; i++) if (ids[i] == focusId && args[i] == focusArg) from = i;
         float least = Float.MAX_VALUE;
         for (int i = 0; i < hits; i++) {
-            if (i == from) continue;
+            // Yalnızca dokunmayı yutan yerler ve bütün ekranı kaplayan kapatma alanı odak almaz
+            if (i == from || ids[i] == mute || box[i * 4 + 2] - box[i * 4] >= getWidth() && box[i * 4 + 3] - box[i * 4 + 1] >= getHeight()) continue;
             float d;
             if (from < 0) d = box[i * 4 + 1] * 4 + box[i * 4];
             else {
@@ -593,7 +603,7 @@ public abstract class Ui extends View {
         focusId = ids[best];
         focusArg = args[best];
         // Odaktaki satır ekranın dışındaysa oraya kay
-        if (scrollMax > 0) {
+        if (focusId != still && scrollMax > 0) {
             if (box[best * 4 + 3] > y1 - 60 * dp) scroll += box[best * 4 + 3] - y1 + 60 * dp;
             if (box[best * 4 + 1] < y0 + 80 * dp) scroll -= y0 + 80 * dp - box[best * 4 + 1];
         }

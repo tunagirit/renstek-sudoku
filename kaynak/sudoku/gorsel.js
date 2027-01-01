@@ -15,8 +15,8 @@ const demo=c=>sh('am broadcast -a com.android.systemui.demo '+c);
 a('root');wait(1500);sh('settings put global sysui_demo_allowed 1');sh('cmd locale set-app-locales '+P+' --locales en');
 const bar=()=>{for(const c of ['-e command enter','-e command clock -e hhmm 1000','-e command battery -e level 100 -e plugged false','-e command network -e wifi show -e level 4 -e fully true','-e command network -e mobile hide','-e command notifications -e visible false'])demo(c);wait(500)};
 try{
- bar();open(0,1,26,'');shot('ana-ekran',540);tap(540,1867);tap(540,1000);shot('oyun',540);
- open(1,2,38,'');tap(540,1867);tap(915,1690);shot('ozellik',540);
- open(0,1,26,'<int name="mode" value="2" />');tap(540,1867);tap(540,1000);shot('koyu',540);
+ bar();open(0,1,26,'');shot('ana-ekran',540);tap(540,1928);tap(540,1000);shot('oyun',540);
+ open(1,2,38,'');tap(540,1928);tap(813,2266);shot('ozellik',540);
+ open(0,1,26,'<int name="mode" value="2" />');tap(540,1928);tap(540,1000);shot('koyu',540);
  sh('wm size 2560x1600');sh('wm density 320');wait(2500);bar();open(0,1,26,'');tap(1920,742);tap(660,820);shot('tablet',1280);
 }finally{sh('wm size reset');sh('wm density reset');demo('-e command exit')}

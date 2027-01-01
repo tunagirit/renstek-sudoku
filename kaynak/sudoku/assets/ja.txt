@@ -36,6 +36,7 @@ home=メインメニュー
 delete=ゲームを削除
 sure=よろしいですか？
 cancel=キャンセル
+leave=ゲームを終了しますか？
 language=言語
 sound=サウンド
 haptic=バイブレーション

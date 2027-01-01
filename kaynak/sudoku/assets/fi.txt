@@ -36,6 +36,7 @@ home=Päävalikko
 delete=Poista peli
 sure=Oletko varma?
 cancel=Peruuta
+leave=Haluatko poistua pelistä?
 language=Kieli
 sound=Ääni
 haptic=Värinä

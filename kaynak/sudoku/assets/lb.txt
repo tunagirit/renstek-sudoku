@@ -36,6 +36,7 @@ home=Haaptmenü
 delete=Spill läschen
 sure=Bass du sécher?
 cancel=Ofbriechen
+leave=Wëlls du d'Spill verloossen?
 language=Sprooch
 sound=Toun
 haptic=Vibratioun

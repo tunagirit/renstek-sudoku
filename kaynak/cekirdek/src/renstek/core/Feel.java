@@ -11,12 +11,12 @@ import android.os.Vibrator;
 
 /** Ses ve titreşim. Kendi iş parçacığında çalışır; dokunuşu bekletmez. */
 public final class Feel {
-    public static final int TICK = 0, PLACE = 1, NOTE = 2, ERROR = 3, DONE = 4, WIN = 5;
+    public static final int TICK = 0, PLACE = 1, NOTE = 2, ERROR = 3, DONE = 4, WIN = 5, DEAL = 6;
     // Tür başına: ses yüksekliği, titreşim süresi (ms), gücü
-    private static final float[] VOLUME = {.35f, .9f, .35f, .8f, .9f, 1f};
-    private static final int[] MS = {8, 14, 8, 40, 24, 60}, POWER = {60, 110, 50, 200, 140, 200};
+    private static final float[] VOLUME = {.35f, .9f, .35f, .8f, .9f, 1f, .8f};
+    private static final int[] MS = {8, 14, 8, 40, 24, 60, 14}, POWER = {60, 110, 50, 200, 140, 200, 90};
     // Android 8 öncesinde güç ayarı yok; eski motorlar 15 ms'den kısasını hissettirmez
-    private static final int[] OLD_MS = {22, 28, 20, 60, 40, 80};
+    private static final int[] OLD_MS = {22, 28, 20, 60, 40, 80, 28};
 
     // Ses çıkışı son dokunuştan sonra bu kadar uyanık kalır (ms)
     private static final int AWAKE = 20000;
@@ -28,7 +28,7 @@ public final class Feel {
     private final AudioManager audio;
     private final Handler thread;
     private SoundPool pool;
-    private final int[] ids = new int[6];
+    private final int[] ids = new int[7];
     private int warm;
     private volatile boolean here;
     private long touched;
@@ -43,7 +43,7 @@ public final class Feel {
         }
     };
 
-    /** res: sesler, yukarıdaki sırayla (TICK … WIN). */
+    /** res: sesler, yukarıdaki sırayla (TICK … WIN, isteğe bağlı DEAL). */
     public Feel(final Context c, final int[] res) {
         vibrator = (Vibrator) c.getSystemService(Context.VIBRATOR_SERVICE);
         audio = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
