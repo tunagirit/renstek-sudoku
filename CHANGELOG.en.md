@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.5] – 2027-01-02
+
+- On old phones (Android 1.1 – 4.4) the app is now called just "Sudoku", without "Legacy".
+- Opening and closing the game again and again no longer leaves sound and save tasks behind, which could silence the sound on old phones.
+- No sound or vibration while the game is in the background.
+- Fixed a case where the clock could stay stopped after coming back to the app.
+- Holding the confirm key on a keyboard or remote presses a button only once.
+
 ## [0.2.4] – 2027-01-01
 
 - New shop: a live sample on top with tabs for color, board shape and digits; tap an item to try it before you buy

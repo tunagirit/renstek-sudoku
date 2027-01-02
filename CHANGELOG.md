@@ -1,5 +1,13 @@
 # Değişiklik Günlüğü
 
+## [0.2.5] – 2027-01-02
+
+- Eski telefonlarda (Android 1.1 – 4.4) uygulamanın adı da yalnızca "Sudoku"; yanında "Legacy" yazmaz.
+- Oyuna tekrar tekrar girip çıkınca arkada biriken ses ve kayıt işleri artık kapanıyor; bu, eski telefonlarda sesin kesilmesine yol açabiliyordu.
+- Oyun arkadayken ses ve titreşim çıkmaz.
+- Uygulamaya dönünce sürenin durmuş kalabildiği durum giderildi.
+- Klavyede ya da kumandada basılı tutulan onay tuşu düğmeye yalnızca bir kez basar.
+
 ## [0.2.4] – 2027-01-01
 
 - Mağaza yenilendi: üstte canlı örnek, altında renk, tahta biçimi ve rakam sekmeleri; almadan önce dokunup deneyebilirsin

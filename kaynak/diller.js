@@ -7,7 +7,7 @@ const SCRIPT={el:'Greek',hy:'Armenian',ka:'Georgian',he:'Hebrew',ar:'Arabic',fa:
 for(const c of'be bg kk ky mk mn ru sr tg uk'.split(' '))SCRIPT[c]='Cyrillic';
 const tall='hi mr ne bn pa gu or ta te kn ml si th lo km my'.split(' ');
 // Her dilde aynı kalan, yalnızca İngilizce dosyada duran metinler
-const SAME=/^(name|kind[12347]|sub[05]|dark1|coins)$/;
+const SAME=/^(name|kind[12347]|sub[05]|dark1|coins|var[1-5])$/;
 module.exports=(game,write)=>{
  const dir=path.join(root,game,'assets'),read=c=>new Map(fs.readFileSync(path.join(dir,c+'.txt'),'utf8').split('\n').filter(Boolean).map(l=>{const e=l.indexOf('=');return[l.slice(0,e),l.slice(e+1)]}));
  let src=fs.readFileSync(T,'utf8');const langs=[...src.matchAll(/^ {12}\{"([\w-]+)", "([^"]+)", "(\d)"\},?$/gm)].map(m=>m.slice(1)),en=read('en'),font=['yazi.ttf','yazi-kalin.ttf'].map(chars),bad=[];

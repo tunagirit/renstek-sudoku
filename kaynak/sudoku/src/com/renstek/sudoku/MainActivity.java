@@ -21,6 +21,16 @@ public class MainActivity extends Activity {
         app.configured();
     }
 
+    protected void onResume() {
+        super.onResume();
+        app.resumed();
+    }
+
+    protected void onDestroy() {
+        super.onDestroy();
+        app.close();
+    }
+
     protected void onPause() {
         super.onPause();
         app.pause();

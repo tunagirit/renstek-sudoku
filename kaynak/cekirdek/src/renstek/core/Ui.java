@@ -131,6 +131,11 @@ public abstract class Ui extends View {
         return Text.is(lang, Text.SYSTEM) ? Typeface.DEFAULT : plain;
     }
 
+    /** O dilin kalın yazı tipi. */
+    protected Typeface heavy(int lang) {
+        return Text.is(lang, Text.SYSTEM) ? Typeface.DEFAULT_BOLD : plainBold;
+    }
+
     /** Telefonda bu dilin harfleri var mı? Dilin adındaki ilk harfe bakar. */
     protected boolean readable(int lang) {
         if (!Text.is(lang, Text.SYSTEM)) return true;
@@ -573,6 +578,8 @@ public abstract class Ui extends View {
             return true;
         }
         if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) {
+            // Basılı tutulan tuş düğmeye bir kez basar
+            if (e.getRepeatCount() > 0) return true;
             for (int i = 0; keys && i < hits; i++) if (ids[i] == focusId && args[i] == focusArg) {
                 click(focusId, focusArg);
                 return true;

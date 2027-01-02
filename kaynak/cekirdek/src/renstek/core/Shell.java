@@ -3,6 +3,7 @@ package renstek.core;
 import android.app.Activity;
 import android.graphics.Path;
 import android.os.Handler;
+import android.os.Message;
 import android.os.SystemClock;
 import java.util.Calendar;
 import java.util.Locale;
@@ -25,7 +26,13 @@ public abstract class Shell extends Ui {
 
     protected final Store store;
     protected final Feel feel;
-    protected final Handler handler = new Handler();
+    private boolean closed;
+    /** Kapanmış uygulamanın bekleyen işleri çalışmaz. */
+    protected final Handler handler = new Handler() {
+        public void dispatchMessage(Message m) {
+            if (!closed) super.dispatchMessage(m);
+        }
+    };
     private final String version;
     private Text text;
     private boolean auto, wasNight, ticked;
@@ -35,7 +42,7 @@ public abstract class Shell extends Ui {
     protected float enter = 1, slide = 1;
     private int pick;
 
-    // Ayarlar: adı, baştaki değeri, seçenek sayısı (0 açma/kapama, -1 dil listesi), gruplar
+    // Ayarlar: adı, baştaki değeri, seçenek sayısı (0 açma/kapama, -1 dil listesi, -2 oyunun kendi sayfası), gruplar
     private final String[] names;
     private final int[] options, groups;
     private final int blind;
@@ -73,7 +80,7 @@ public abstract class Shell extends Ui {
             if (!running()) return;
             sync();
             invalidate();
-            handler.postDelayed(this, 1000 - time() % 1000 + 5);
+            handler.postDelayed(this, beat() - time() % beat() + 5);
         }
     };
 
@@ -109,12 +116,21 @@ public abstract class Shell extends Ui {
     /** Oyun ekranında geri düğmesinden sonraki çubuk düğmeleri; her biri slot() ile çizilir. */
     protected abstract void tools();
 
+    /** Oyunun kendi ekranlarında geri düğmesinden sonraki çubuk düğmeleri. */
+    protected void extras() {
+    }
+
     protected abstract void action(int id, int arg);
 
     /** Oyun sürüyor mu: süre işlesin mi? */
     protected abstract boolean ticking();
 
     protected abstract int time();
+
+    /** Süre kaç milisaniyede bir yeniden çizilir; 1000'i tam bölmeli. */
+    protected int beat() {
+        return 1000;
+    }
 
     protected abstract void passed(long ms);
 
@@ -138,6 +154,11 @@ public abstract class Shell extends Ui {
         return false;
     }
 
+    /** Seçenek sayısı -2 olan ayarın yazısı; dokununca action(ROW, i) gelir. */
+    protected String chosen(int i) {
+        return "";
+    }
+
     /** Ekran değişti. */
     protected void shown() {
     }
@@ -155,6 +176,11 @@ public abstract class Shell extends Ui {
 
     protected String t(String k, String a, String b) {
         return text.get(k, a, b);
+    }
+
+    /** Arayüz dilinin kodu. */
+    protected String tongue() {
+        return Text.LANGS[text.lang][0];
     }
 
     private void speak() {
@@ -254,7 +280,7 @@ public abstract class Shell extends Ui {
         handler.removeCallbacks(tick);
         invalidate();
         clock = running() ? SystemClock.uptimeMillis() : 0;
-        if (clock != 0) handler.postDelayed(tick, 1000 - time() % 1000 + 5);
+        if (clock != 0) handler.postDelayed(tick, beat() - time() % beat() + 5);
     }
 
     /** Yeni oyuna geçerken eski oyunun süresi karışmasın. */
@@ -268,7 +294,20 @@ public abstract class Shell extends Ui {
         restartClock();
     }
 
+    /** Ekran odağı hiç gitmeden dönüldüyse odak haberi gelmez; süre yine de yürüsün. */
+    public void resumed() {
+        feel.away = false;
+        if (!focus && hasWindowFocus()) focused(true);
+    }
+
+    public void close() {
+        closed = true;
+        feel.close();
+        store.close();
+    }
+
     public void pause() {
+        feel.away = true;
         feel.rest();
         sync();
         focus = false;
@@ -317,7 +356,8 @@ public abstract class Shell extends Ui {
             case BACK: goBack(); break;
             case DISCARD: discard(); break;
             case ROW:
-                if (options[a] < 0) languages();
+                if (options[a] == -2) action(ROW, a);
+                else if (options[a] < 0) languages();
                 else if (options[a] > 0) {
                     pick = a;
                     open(PICK);
@@ -394,7 +434,10 @@ public abstract class Shell extends Ui {
             if (screen == GAME) {
                 slot(0, 6, cross, true, false, SHEET, LEAVE);
                 tools();
-            } else slot(0, 6, back, true, false, BACK, 0);
+            } else {
+                slot(0, 6, back, true, false, BACK, 0);
+                extras();
+            }
             return;
         }
         boolean wide = !side && right - x0 > (y1 - y0) * 1.05f;
@@ -540,7 +583,7 @@ public abstract class Shell extends Ui {
                 boolean dead = i == HAPTIC && !feel.canVibrate;
                 if (k > 0) rule(l, y + rh * k, rr);
                 float side = 62 * dp;
-                if (options[i] != 0) side = text(options[i] < 0 ? Text.LANGS[text.lang][1] : t(names[i] + set[i]), rr - 16 * dp, m, 17 * dp, muted, RIGHT, normal, (rr - l) * .45f) + 30 * dp;
+                if (options[i] != 0) side = text(options[i] == -2 ? chosen(i) : options[i] < 0 ? Text.LANGS[text.lang][1] : t(names[i] + set[i]), rr - 16 * dp, m, 17 * dp, muted, RIGHT, normal, (rr - l) * .45f) + 30 * dp;
                 else if (dead) side = text(t("noHaptic"), rr - 74 * dp, m, 14 * dp, muted, RIGHT, normal, (rr - l) * .35f) + 90 * dp;
                 if (options[i] == 0) toggle(rr - 16 * dp, m, set[i] == 1 && !dead, dead);
                 text(t(names[i]), l + 16 * dp, m, 17 * dp, dead ? muted : ink, LEFT, normal, rr - l - side - 24 * dp);

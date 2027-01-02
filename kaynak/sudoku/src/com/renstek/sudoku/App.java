@@ -12,7 +12,7 @@ import renstek.core.Shell;
 
 /** Sudoku'nun bütün ekranları (B Karo tasarımı). */
 final class App extends Shell {
-    static final String VERSION = "0.2.4";
+    static final String VERSION = "0.2.5";
     private static final int TYPES = 10;
     private static final int LEVELS = 10, DAILY = 11, LOST = 12, MAKING = 13;
     private static final int KIND = 100, LEVEL = 101, DAY = 102, RESUME = 103, CELL = 104, DIGIT = 105, TOOL = 106, RESTART = 107, FILL = 108, HINT_NEXT = 109, AGAIN = 110, STAT = 111;

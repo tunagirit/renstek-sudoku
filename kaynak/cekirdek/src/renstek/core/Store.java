@@ -4,18 +4,21 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.HandlerThread;
+import android.os.Looper;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.HashMap;
 
 /** Ayarlar, istatistik ve oyun kayıtları. */
 public final class Store {
     private final SharedPreferences p;
     private final File dir;
     private final Handler disk;
-    private volatile int latest;
+    /** Dosya başına son kaydın sırası. */
+    private final HashMap<String, Integer> latest = new HashMap<String, Integer>();
 
     public Store(Context c, String name) {
         p = c.getSharedPreferences(name, 0);
@@ -45,20 +48,37 @@ public final class Store {
         p.edit().putString(k, v).commit();
     }
 
-    /** Diske yazmayı ekranı bekletmeden yapar. Araya daha yeni bir kayıt girdiyse vazgeçer. */
+    private synchronized int turn(String name) {
+        Integer n = latest.get(name);
+        int v = n == null ? 1 : n.intValue() + 1;
+        latest.put(name, Integer.valueOf(v));
+        return v;
+    }
+
+    /** Diske yazmayı ekranı bekletmeden yapar. Araya aynı dosyanın daha yeni bir kaydı girdiyse vazgeçer. */
     public void later(final String name, final String s) {
-        final int mine = ++latest;
-        disk.post(new Runnable() {
+        final int mine = turn(name);
+        Runnable r = new Runnable() {
             public void run() {
                 synchronized (Store.this) {
-                    if (mine == latest) write(name, s);
+                    if (mine == latest.get(name).intValue()) write(name, s);
                 }
+            }
+        };
+        if (!disk.post(r)) r.run();
+    }
+
+    /** Bekleyen kayıtlar yazılınca iş parçacığını bırakır. */
+    void close() {
+        disk.post(new Runnable() {
+            public void run() {
+                Looper.myLooper().quit();
             }
         });
     }
 
     public synchronized void save(String name, String s) {
-        latest++;
+        turn(name);
         write(name, s);
     }
 

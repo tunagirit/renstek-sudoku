@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tunagirit/renstek-sudoku/releases/download/v0.2.4/renstek-sudoku-0.2.4.apk"><img src="https://img.shields.io/badge/%E2%AC%87_Download_for_Android-F26B1F?style=for-the-badge" alt="⬇ Download for Android"></a>
-  <a href="https://github.com/tunagirit/renstek-sudoku/releases/download/v0.2.4/renstek-sudoku-0.2.4-legacy.apk"><img src="https://img.shields.io/badge/Legacy%3A_Android_1.1_%E2%80%93_4.4-455a64?style=for-the-badge" alt="Legacy: Android 1.1 – 4.4"></a>
+  <a href="https://github.com/tunagirit/renstek-sudoku/releases/download/v0.2.5/renstek-sudoku-0.2.5.apk"><img src="https://img.shields.io/badge/%E2%AC%87_Download_for_Android-F26B1F?style=for-the-badge" alt="⬇ Download for Android"></a>
+  <a href="https://github.com/tunagirit/renstek-sudoku/releases/download/v0.2.5/renstek-sudoku-0.2.5-legacy.apk"><img src="https://img.shields.io/badge/Legacy%3A_Android_1.1_%E2%80%93_4.4-455a64?style=for-the-badge" alt="Legacy: Android 1.1 – 4.4"></a>
 </p>
 
 <p align="center">
@@ -15,6 +15,7 @@
 <p align="center">
   <a href="https://github.com/tunagirit/renstek-sudoku/releases/latest"><img src="https://img.shields.io/github/v/release/tunagirit/renstek-sudoku?label=version&color=F26B1F" alt="Latest version"></a>
   <img src="https://img.shields.io/badge/Android_1.1_%E2%80%93_17-455a64" alt="Android 1.1 – 17">
+  <img src="https://img.shields.io/badge/Tested_on_real_phones%3A_Android_2.3.3_%26_17-2e7d32" alt="Tested on real phones: Android 2.3.3 and 17">
   <img src="https://img.shields.io/badge/license-All%20rights%20reserved-b71c1c" alt="All rights reserved">
 </p>
 
@@ -57,11 +58,15 @@ A plain sudoku for phones and tablets, with eight kinds of puzzle. No ads, no ac
 | 🪶 **Tiny** | About 450 KB. The screen is redrawn only when something changes. |
 
 ### 📲 Install
-1. Download [renstek-sudoku-0.2.4.apk](https://github.com/tunagirit/renstek-sudoku/releases/download/v0.2.4/renstek-sudoku-0.2.4.apk). It needs Android 5.0 or later.
+1. Download [renstek-sudoku-0.2.5.apk](https://github.com/tunagirit/renstek-sudoku/releases/download/v0.2.5/renstek-sudoku-0.2.5.apk). It needs Android 5.0 or later.
 2. Tap the file and, if asked, allow installing from this source.
 3. If Play Protect warns you, choose to install anyway under the details. The app is not in a store yet.
 
-For Android 1.1 – 4.4 there is **Sudoku Legacy**: [renstek-sudoku-0.2.4-legacy.apk](https://github.com/tunagirit/renstek-sudoku/releases/download/v0.2.4/renstek-sudoku-0.2.4-legacy.apk). It has not been tried on a real old phone yet.
+For Android 1.1 – 4.4, download the Legacy package instead: [renstek-sudoku-0.2.5-legacy.apk](https://github.com/tunagirit/renstek-sudoku/releases/download/v0.2.5/renstek-sudoku-0.2.5-legacy.apk).
+
+### ✅ Tested on real phones
+- **Android 17**: the standard package
+- **Android 2.3.3**: the Legacy package
 
 ---
 
@@ -89,11 +94,15 @@ Telefonda ve tablette çalışan, sekiz türü olan sade bir sudoku. Reklam, hes
 | 🪶 **Minicik** | Yaklaşık 450 KB. Bir şey değişmedikçe ekran yeniden çizilmez. |
 
 ### 📲 Kurulum
-1. [renstek-sudoku-0.2.4.apk](https://github.com/tunagirit/renstek-sudoku/releases/download/v0.2.4/renstek-sudoku-0.2.4.apk) dosyasını indir. Android 5.0 ve üstü gerekir.
+1. [renstek-sudoku-0.2.5.apk](https://github.com/tunagirit/renstek-sudoku/releases/download/v0.2.5/renstek-sudoku-0.2.5.apk) dosyasını indir. Android 5.0 ve üstü gerekir.
 2. Dosyaya dokun, telefon isterse bu kaynaktan yüklemeye izin ver.
 3. Play Protect uyarırsa ayrıntılardan yine de yükle seçeneğini kullan. Uygulama henüz mağazada değil.
 
-Android 1.1 – 4.4 için **Sudoku Legacy** var: [renstek-sudoku-0.2.4-legacy.apk](https://github.com/tunagirit/renstek-sudoku/releases/download/v0.2.4/renstek-sudoku-0.2.4-legacy.apk). Gerçek bir eski telefonda henüz denenmedi.
+Android 1.1 – 4.4 için bunun yerine Legacy paketini indir: [renstek-sudoku-0.2.5-legacy.apk](https://github.com/tunagirit/renstek-sudoku/releases/download/v0.2.5/renstek-sudoku-0.2.5-legacy.apk).
+
+### ✅ Gerçek telefonda denendi
+- **Android 17**: normal paket
+- **Android 2.3.3**: Legacy paketi
 
 ---
 

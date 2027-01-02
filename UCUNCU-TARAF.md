@@ -13,6 +13,16 @@
 | Poiret One | `r9.ttf` | Copyright (c) 2011, Denis Masharov | SIL OFL 1.1 |
 | Bangers | `r10.ttf` | Copyright 2010 The Bangers Project Authors (https://github.com/googlefonts/bangers) | SIL OFL 1.1 |
 | Black Ops One | `r11.ttf` | Copyright 2022 The PinyonScript Project Authors (https://github.com/SorkinType/Black-Ops) | SIL OFL 1.1 |
+| Noto Serif SC | `mahjong/assets/tas.ttf` | (c) 2017-2024 Adobe (http://www.adobe.com/). | SIL OFL 1.1 |
+
+| Kelime kaynağı | Nerede | Telif | Lisans |
+|---|---|---|---|
+| FrequencyWords (OpenSubtitles 2018) | `wordboard/assets/*.kel`; süzülüp kısaltıldı | Hermit Dave (https://github.com/hermitdave/FrequencyWords) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); türetilen `.kel` listeleri de bu lisanstadır |
+| Hunspell sözlükleri (https://github.com/wooorm/dictionaries) | kökleri eklenen diller: en, tr, ka, lt, nl, ru, fa; öbürleri yalnızca süzgeç | her sözlüğün kendi yazarları | en MIT ve BSD, tr MIT, ka MIT, lt BSD, nl BSD ya da CC BY 3.0, ru BSD, fa Apache-2.0 |
+
+| Bulmaca kaynağı | Nerede | Lisans |
+|---|---|---|
+| Lichess bulmaca veritabanı (https://database.lichess.org/#puzzles) | `chess/assets/bulmaca.bin`, `chess/assets/gunluk.bin`; seçilip paketlendi | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
 Yazı tipleri Google Fonts'tan alındı; rakam stillerinde yalnızca kullanılan harfler bulunur.
 Fonts come from Google Fonts; the digit styles contain only the glyphs in use.

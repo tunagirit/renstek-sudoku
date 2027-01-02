@@ -17,8 +17,6 @@ const KINDS=[['modern',21,37,null,code+5e6],['legacy',2,19,20,code]];
 const link=([name,min,target,max,vc])=>{const m=path.join(out,name+'.xml'),apk=path.join(out,name+'.ham.apk');
  let x=fs.readFileSync(path.join(root,'AndroidManifest.xml'),'utf8').replace('@ID@','com.renstek.'+game);
  if(max)x=x.replace('<uses-sdk />',`<uses-sdk android:maxSdkVersion="${max}" />`);else x=x.replace('<uses-sdk />','');
- // İkisi telefonda ve sayfada karışmasın: yalnızca eski sürümün adında Legacy yazar
- if(name==='legacy')x=x.replace('@string/app_name',fs.readFileSync(path.join(g,'res/values/degerler.xml'),'utf8').match(/name="app_name">([^<]+)/)[1]+' Legacy');
  fs.writeFileSync(m,x);
  run(path.join(bt,'aapt2'),['link','-o',apk,'-I',jar,'--manifest',m,'-A',path.join(g,'assets'),'-A',path.join(root,'cekirdek/assets'),'--java',path.join(out,'gen'),'--min-sdk-version',''+min,'--target-sdk-version',''+target,'--version-name',version,'--version-code',''+vc,res]);return apk};
 const raws=KINDS.map(link);
