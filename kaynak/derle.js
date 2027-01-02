@@ -12,7 +12,11 @@ const code=1e6+a*1e5+b*1e3+c;
 if(!walk(path.join(g,'src'),'.java').some(f=>fs.readFileSync(f,'utf8').includes(`VERSION = "${version}"`)))throw 'App.VERSION ile surum.txt farklı';
 try{require('./diller.js')(game)}catch(e){console.error(e);process.exit(1)}
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(path.join(out,'gen'),{recursive:true});
-const res=path.join(out,'res.zip');run(path.join(bt,'aapt2'),['compile','--dir',path.join(g,'res'),'-o',res]);
+// Simgenin altındaki ad telefonun diline göre değişir: assets/<kod>.txt içindeki "name" her dilin kaynağına yazılır
+const PLACE={id:['in'],he:['iw'],nb:['nb','no'],fil:['fil','tl'],'pt-BR':['pt-rBR'],'zh-Hans':['zh'],'zh-Hant':['zh-rTW','zh-rHK','zh-rMO','b+zh+Hant']},rdir=path.join(out,'res');fs.cpSync(path.join(g,'res'),rdir,{recursive:true});
+for(const f of fs.readdirSync(path.join(g,'assets'))){const m=/^([a-z]{2,3}(-\w+)?)\.txt$/.exec(f);if(!m)continue;const ad=/^name=(.+)$/m.exec(fs.readFileSync(path.join(g,'assets',f),'utf8'))[1].trim().replace(/&/g,'&amp;').replace(/'/g,"\\'");
+ for(const q of PLACE[m[1]]||[m[1]]){const d=path.join(rdir,'values-'+q);fs.mkdirSync(d,{recursive:true});fs.writeFileSync(path.join(d,'ad.xml'),`<resources><string name="app_name">${ad}</string></resources>`)}}
+const res=path.join(out,'res.zip');run(path.join(bt,'aapt2'),['compile','--dir',rdir,'-o',res]);
 const KINDS=[['modern',21,37,null,code+5e6],['legacy',2,19,20,code]];
 const link=([name,min,target,max,vc])=>{const m=path.join(out,name+'.xml'),apk=path.join(out,name+'.ham.apk');
  let x=fs.readFileSync(path.join(root,'AndroidManifest.xml'),'utf8').replace('@ID@','com.renstek.'+game);

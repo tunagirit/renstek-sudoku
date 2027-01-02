@@ -12,7 +12,7 @@ import renstek.core.Shell;
 
 /** Sudoku'nun bütün ekranları (B Karo tasarımı). */
 final class App extends Shell {
-    static final String VERSION = "0.2.5";
+    static final String VERSION = "0.2.6";
     private static final int TYPES = 10;
     private static final int LEVELS = 10, DAILY = 11, LOST = 12, MAKING = 13;
     private static final int KIND = 100, LEVEL = 101, DAY = 102, RESUME = 103, CELL = 104, DIGIT = 105, TOOL = 106, RESTART = 107, FILL = 108, HINT_NEXT = 109, AGAIN = 110, STAT = 111;
@@ -560,8 +560,7 @@ final class App extends Shell {
             number(art.substring(i, i + 1), x + s / 2, y + s / 2, s * .5f, i == 4 ? onAccent : ink, worn[2] == 0 ? title : digitFace, s * .62f);
         }
         String name = t("name");
-        // Space Grotesk yalnızca Latin harfleri içerir
-        text(name, ax, ay + s * 4.05f, s * .86f, ink, CENTER, name.equals("Sudoku") ? title : bold, wide ? w / 2 - 40 * dp : cw);
+        text(name, ax, ay + s * 4.05f, s * .86f, ink, CENTER, named(name), wide ? w / 2 - 40 * dp : cw);
         button(l, top, r, top + bh, t("play"), null, SHEET, LEVELS, true);
         if (res >= 0) button(l, top + step, r, top + step + bh, t("resume"), clock(slots[res].time), RESUME, res, false);
         float y = top + step * (res >= 0 ? 2 : 1);

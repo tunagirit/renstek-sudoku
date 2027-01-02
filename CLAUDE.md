@@ -13,10 +13,12 @@ Akış: özellikler → tasarım seçimi → sesleri dinletme → oynanabilir s�
 - İnternetsiz çalışır, kendiliğinden kaydeder ve kaldığı yerden sürer. Reklam yok.
 - Telefon, tablet, katlanabilir (açık ve kapalı), bölünmüş ve yatay ekranda düzgün çalışır; ekran değişince oyun yeniden başlamaz. Yayından önce hepsinde denenir.
 - Arayüz sade. Oyun adı Space Grotesk; bu yazı tipinde olmayan alfabelerde uyumlu başka bir yazı tipi.
+- Oyunun adı dile göre değişir: `assets/<kod>.txt` içindeki `name` ana ekranda yazar, `derle.js` aynı adı simgenin altı için her dilin kaynağına koyar (orada telefonun dili geçerlidir). Ana ekranda `text(t("name"), …, named(t("name")), …)`. Latin harfleri `ad.ttf` içinde olmalı, `diller.js` denetler.
 - Turuncu her yerde `#F26B1F`.
 - 82 dilin hepsi iki APK'da da olur; eski telefonun gösteremediği yazılar pakette hazır durur.
 - Diller `<oyun>/assets/<kod>.txt` içinde (`anahtar=metin`); yeni metin 82 dosyaya da eklenir. `diller.js` eksik anahtarı, `{0}` yerlerini ve yabancı harfi denetler, `derle.js` bunu kendisi çağırır. Liste `Text.LANGS` içinde; font işaretleri için `node kaynak/diller.js <oyun> yaz`.
 - Manrope'un harfi yetmeyen dilde sistem fontu kullanılır. Telefonun gösteremediği dil listede çıkmaz.
+- Uygulama kapanınca `MainActivity.onDestroy` → `Shell.close` sesleri ve iş parçacıklarını bırakır; yeni oyunun `MainActivity` dosyasında `onResume` ve `onDestroy` da olur.
 - Arapça, Farsça, İbranice ve Urducada ekran `Ui.mirror` ile aynalanır; tahta, araçlar ve rakam tuşları aynalanmaz.
 - Ana ekranda zorluk yazmaz; "Oyna"ya basınca seçilir.
 - Ana ekranın sol altında sürüm (`v0.1.0`). Ayarların en altında Renstek imzası ve sürüm.
@@ -82,7 +84,7 @@ Akış: özellikler → tasarım seçimi → sesleri dinletme → oynanabilir s�
 - Taşlardaki Çince harfler `tas.ttf` (Noto Serif SC'den yalnızca gereken harfler).
 
 ## Word Board
-- Ad ve görünüm özgün kalır: başka kelime oyunlarının adı oyunda, sayfada ve notlarda geçmez. Klasör ve kimlik `wordboard`.
+- Ad İngilizcede `Word Board`, Türkçede `Kelime Tahtası`, öbür dillerde kendi karşılığı. Ad ve görünüm özgün kalır: başka kelime oyunlarının adı oyunda, sayfada ve notlarda geçmez. Klasör ve kimlik `wordboard`.
 - 4x4 harf tablosunda parmak komşu harflerin üzerinde kayar. Altı mod (`Board`, `Game`): Süreli (2 dk), Rahat (10, 20, 35 kelime), Kelime uzunluğu (4, 5, 6), Özel taşlar (iki harfli, A/B, AB-, -AB), Altı tahmin (4, 5, 6 harf, ekran klavyesi) ve Günlük. Kilitli bölüm yok.
 - Kelime yazmanın dört yolu vardır: kaydırma, tek tek dokunma (son taşa yeniden dokununca denenir), fiziksel klavye, yön tuşları.
 - Tabloyu `Board.make` tohumdan üretir; üretim değişirse günlük tablolar da değişir. Hedef yalnızca yaygın kelimelerle belirlenir, listedeki her kelime kabul edilir.
@@ -92,7 +94,7 @@ Akış: özellikler → tasarım seçimi → sesleri dinletme → oynanabilir s�
 - `Shell` ayarlarında seçenek sayısı `-2` olan satır oyunun kendi sayfasını açar (kelime dili).
 
 ## Backgammon
-- Ad İngilizce ve öbür dillerde `Backgammon`, Türkçede `Tavla` (uygulama, sayfanın ve profilin Türkçe bölümü, liste). Repo, kimlik ve dosya adları `backgammon`.
+- Ad İngilizcede `Backgammon`, Türkçede `Tavla`, öbür dillerde kendi karşılığı (uygulama, sayfanın ve profilin Türkçe bölümü, liste). Repo, kimlik ve dosya adları `backgammon`.
 - Altı tür (`Board`): Klasik, Kız Tavlası, Gülbahar, Hapis (Tapa), Uzun Tavla (Narde), Plakoto. Kilitli bölüm yok; bilgisayara karşı dört seviye ve aynı cihazda iki kişi. 1, 3, 5 ya da 7 puanlık karşılaşma; katlama küpü yalnızca Klasik'te ve 1 puandan uzun karşılaşmada.
 - Kararlar: Klasik'te kendi evinde kıran pul o el kaçamaz, üçlük 3 puandır. Gülbahar'da üçüncü elden sonra çift 6-6'ya kadar büyür. Kız tavlasında seçim yoktur, kendiliğinden oynanır. Hapis ve Plakoto'da başlangıçtaki son pullar karşılıklı hapsolursa berabere.
 - Rakip küçük bir sinir ağıdır (`Brain`, `assets/beyin.bin`); `test/Egit` kendisiyle oynatarak eğitir, `test/Mac` seviyeleri karşılaştırır. `Board` kuralı değişirse yeniden eğitilir.
@@ -103,17 +105,17 @@ Akış: özellikler → tasarım seçimi → sesleri dinletme → oynanabilir s�
 - Tür adları `var1`-`var5` çevrilmez; yalnızca tr, az, el, ru, uk, bg kendi adını kullanır.
 
 ## Chess
-- Ad İngilizce ve öbür dillerde `Chess`, Türkçede `Satranç`. Repo, kimlik ve dosya adları `chess`. Başka satranç sitelerinin adı oyunda ve sayfada geçmez, sesleri alınmaz.
+- Ad İngilizcede `Chess`, Türkçede `Satranç`, öbür dillerde kendi karşılığı. Repo, kimlik ve dosya adları `chess`. Başka satranç sitelerinin adı oyunda ve sayfada geçmez, sesleri alınmaz.
 - Sekiz seviye bilgisayar (`Brain`, alfa-beta) ve aynı cihazda iki kişi. Her seviyenin yanında yaklaşık Elo yazar (`Brain.ELO`, 500-2200); `test/Elo` ölçer (bulmaca puanı ve komşu seviye maçları), `test/Mac` seviyeleri oynatır. Derinlik, süre ya da hata payı değişirse yeniden ölçülür.
 - Süre: süresiz, 1, 3+2, 5, 10, 15+10, 30 dakika. 20 saniyenin altında saat kırmızıdır ve onda bir saniyeyi gösterir (`Shell.beat`).
 - Bulmacalar sınırsız: karışık, matı bul, en iyi hamle, 1-2-3 hamlede mat, oyun sonu. Oyuncunun puanına yakın olan rastgele seçilir, puan sonuca göre değişir. `assets/bulmaca.bin` (14.986 bulmaca, Lichess, CC0) `test/Bulmaca` ile paketlenir.
 - Günlük: bir bulmaca ve bir oyun (`gunluk.bin`, üstün konumdan 5. seviyeye karşı kazan). Bulmaca paketi değişirse günlükler de değişir.
 - Geçmiş (`Past`, `gecmis.txt`, son 200 maç) ve değerlendirme (`Review`): `Brain.judge` oynanan hamleyi en iyisiyle karşılaştırır, sonuç maçla saklanır, izleme ilk hamleden başlar. On iki kalite, kuralları `Review.step` içinde; açılışlar `test/Acilis` ile üretilen `acilis.bin`. İşaretler kendi çizimimizdir (kare rozet), başka sitenin simgesi konmaz. Kazanma ihtimali ve isabet Lichess'in yayınladığı eğrilerle hesaplanır.
 - Oyuncunun Elo'su ve bulmaca puanı 0'dan başlar (`Past.elo`, ilk on maçta hızlı değişir). Günün oyunu ve ipucu ya da geri alma kullanılan maç Elo'yu değiştirmez.
-- Mağaza: 12 tahta, 12 taş seti (`Look`), 12 renk. Sesler `ses/satranc.js`: hamle, alma, rok, şah.
+- Mağaza: 12 tahta, 12 taş seti (`Look`), 12 renk. Sesler `ses/satranc.js`: hamle, alma, rok, şah, mat (`Feel.LAST`; mat hamlesiyle birlikte çalar, ardından başka ses gelmez). Mat olan şah karesinin ortasında 90 derece yatar.
 
 ## Gems
-- Ad her dilde `Gems`; klasör, kimlik ve dosya adları `gems`, repo `renstek-gems`. Başka eşleştirme oyunlarının adı geçmez.
+- Ad İngilizcede `Gem Match`, Türkçede `Taş Eşleştirme` (0.1.1, önceden Gems); klasör, kimlik ve dosya adları `gems`, repo `renstek-gems` kalır, yoksa telefondaki oyun güncellenmez. Başka eşleştirme oyunlarının adı geçmez.
 - 8x8 tahta, komşu iki taş yer değiştirir. Üç mod: Klasik (sınırsız, seviye atlar), Süreli (1, 2, 3 dk), Hamle (20, 30, 50). Zorluk renk sayısıdır: 5, 6, 7. Kilitli bölüm yok.
 - `Board` hamleyi `swap`, sonra sırayla `clear` ve `drop` ile adım adım çözer, `App` yalnızca bu adımları canlandırır. Canlandırma sürerken kaydedilen oyun, hamlesi bitmiş halidir (`ahead`). Hızlı oyuncunun bir sonraki hamlesi sıraya girer.
 - Özel taşlar: dörtlü satır ya da sütun, L/T bomba, beşli renk taşı; ikisi birleşince daha büyük patlama. Kombo her zincirde çarpanı bir artırır.
@@ -122,8 +124,18 @@ Akış: özellikler → tasarım seçimi → sesleri dinletme → oynanabilir s�
 - Mağaza: 12 taş şekli, 12 efekt, 12 arka plan, 12 renk (`Look`). Her rengin biçimi de ayrıdır; renk körü modunda palet değişir.
 - Sesler `ses/gems.js`: değiştirme, eşleşme (kombo uzadıkça incelir, `Feel.play(kind, rate)`), patlama.
 
+## Color Connect
+- Ad İngilizcede `Color Connect`, Türkçede `Renk Bağlama`, öbür dillerde kendi karşılığı. Klasör ve kimlik `colorconnect`. Başka nokta birleştirme oyunlarının adı geçmez.
+- Tahtalar 5, 6, 7, 8, 9, 10, 12; üç zorluk renk sayısıdır (az renk zordur). Kilitli bölüm yok; boyut ve zorluk seçilince rastgele bulmaca gelir.
+- Her bulmacanın tek çözümü vardır ve çözümde bütün kareler doludur. `Maker` yolları tohumdan üretir, `test/Tohum` (tek çözümü `Sayac` sayar) uygun tohumları `assets/tohumlar.bin` içine yazar: 21 grup, grup başına 500, her biri 8 yönde. `Maker`, `COLORS` ya da `PACK` değişirse dosya yeniden üretilir (birkaç dakika), yoksa çözümsüz bulmaca çıkar.
+- Çizgi başka çizginin üstünden geçince onu keser; parmak geri çekilirse kesilen yer geri gelir. Hızlı kaydırmada atlanan kareler doldurulur.
+- Hamle sayısı renk sayısına eşitse çözüm "Kusursuz". İpucu bir çiftin doğru yolunu çizer ve noktalarına tik koyar.
+- Günlük: orta 7x7 ya da 8x8 ve zor 9x9 ya da 10x10.
+- Mağaza: 12 çizgi, 12 nokta, 12 tahta, 12 renk (`Look`). Renk körü modunda noktalarda harf vardır; koyu zeminde koyu renkler açılır (`dim`).
+- Sesler `ses/colorconnect.js`: `cizgi` (yeni kare), `bagla` (çift birleşince).
+
 ## GitHub sayfası (tüm oyunlarda aynı)
-- İngilizce bölümde ad ve başlıklar İngilizce, Türkçe bölümde Türkçe karşılığı varsa Türkçe yazılır; özel adlar (Narde, Plakoto gibi) çevrilmez.
+- Sayfa İngilizce ağırlıklıdır: repo adı, afiş ve büyük başlık İngilizce addır. İngilizce bölümde ad ve başlıklar İngilizce, Türkçe bölümde Türkçe karşılığı varsa Türkçe yazılır; özel adlar (Narde, Plakoto gibi) çevrilmez.
 - Renstek Apps listesindeki (`oyunlar.json`) simge yalnızca `rect`, `circle` ve `text` çizer, `path` boş kalır; yeni oyunda simgeyi uygulamanın içinde gör.
 - Sayfa elle yazılmaz: `node kaynak/sayfa.js <oyun> <repo klasörü>` afişi, README'yi ve repo içeriğini tek şablondan üretir. Oyuna özel yalnızca `<oyun>/sayfa/sayfa.json` (ad, iki satır afiş yazısı, "Nedir" cümlesi, beş özellik satırı; İngilizce ve Türkçe) ile `CHANGELOG.md` ve `CHANGELOG.en.md` (Renstek Apps'teki Değişiklikler ekranı ikisini okur, birlikte güncellenir).
 - Beş görüntü, hep bu ad ve sırayla: `ana-ekran` (yarım kalan oyunlu ana ekran), `oyun` (açık tema, seçili hücre), `ozellik` (oyunu ayıran özellik), `koyu` (`oyun` ile aynı an, koyu tema), `tablet` (aynı oyun, yatay). Telefon 540x1200, tablet 1280x800.

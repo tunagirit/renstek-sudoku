@@ -1,5 +1,10 @@
 # Değişiklik Günlüğü
 
+## [0.2.6] – 2027-01-02
+
+- Oyunun adı 82 dilin her birinde o dilde görünür
+- Simgenin altındaki ad telefonun dilini izler
+
 ## [0.2.5] – 2027-01-02
 
 - Eski telefonlarda (Android 1.1 – 4.4) uygulamanın adı da yalnızca "Sudoku"; yanında "Legacy" yazmaz.

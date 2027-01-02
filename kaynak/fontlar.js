@@ -1,6 +1,6 @@
 // Google Fonts'tan TTF indirir: node kaynak/fontlar.js [adın başı]. "text" verilen dosyada yalnızca o harfler bulunur.
-const fs=require('fs'),out=n=>__dirname+'/'+(n.includes('/')?n.replace('/','/assets/'):'cekirdek/assets/'+n),N='0123456789',L='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 !.-';
-const F=[['yazi','Manrope:wght@500'],['yazi-kalin','Manrope:wght@700'],['ad','Space Grotesk:wght@700',L],
+const fs=require('fs'),out=n=>__dirname+'/'+(n.includes('/')?n.replace('/','/assets/'):'cekirdek/assets/'+n),N='0123456789',L='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 !.-',AD='ÉÜàáãäæçéêëíðóõöúüýāąĊčđĝğĠħıľłņňőŜŞşŠšųŽžưȘșạảốờợữ‘';
+const F=[['yazi','Manrope:wght@500'],['yazi-kalin','Manrope:wght@700'],['ad','Space Grotesk:wght@700',L+AD],
 ['solitaire/piksel','Press Start 2P',N+'AJQK'],['solitaire/zarif','DM Serif Display',N+'AJQK'],
 ['mahjong/tas','Noto Serif SC:wght@700','一二三四五六七八九萬東南西北中發'],['mahjong/piksel','Press Start 2P',N],['mahjong/zarif','DM Serif Display',N],
 

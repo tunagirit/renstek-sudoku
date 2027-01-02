@@ -131,6 +131,15 @@ public abstract class Ui extends View {
         return Text.is(lang, Text.SYSTEM) ? Typeface.DEFAULT : plain;
     }
 
+    /** Oyun adının yazı tipi: Latin harflerinde Space Grotesk, öbür alfabelerde o dilin kalın yazısı. */
+    protected Typeface named(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c >= 0x250 && (c < 0x1E00 || c > 0x1EFF) && c != 0x2018) return bold;
+        }
+        return title;
+    }
+
     /** O dilin kalın yazı tipi. */
     protected Typeface heavy(int lang) {
         return Text.is(lang, Text.SYSTEM) ? Typeface.DEFAULT_BOLD : plainBold;
